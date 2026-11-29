@@ -199,7 +199,7 @@ fn main_menu_setup(mut commands: Commands, asset_server: Res<AssetServer>) {
             children![
                 // Display the game name
                 (
-                    Text::new("Bevy Game Menu UI"),
+                    Text::new("Camara Game"),
                     TextFont {
                         font_size: FontSize::Px(67.0),
                         ..default()

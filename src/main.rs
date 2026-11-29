@@ -22,6 +22,7 @@ use crate::shared::SharedPlugin;
 use crate::ui::UiPlugin;
 use bevy::prelude::*;
 use bevy::{post_process::bloom::Bloom, prelude::*};
+use bevy_common_assets::ron::RonAssetPlugin;
 use clap::{ArgAction, Parser, Subcommand, ValueEnum};
 use core::time::Duration;
 use lightyear::connection::server::Start;
@@ -67,6 +68,9 @@ fn main() {
     app.add_plugins(DefaultPlugins);
     app.init_state::<enums::GameState>();
     app.init_state::<enums::MenuState>();
+    app.add_plugins(RonAssetPlugin::<BuildingResource>::new(&[
+        "building.building_assets",
+    ]));
 
     // ProtocolPlugin must be added after the Client/Server plugins.
     let tick = Duration::from_secs_f64(1.0 / FIXED_TIMESTEP_HZ);

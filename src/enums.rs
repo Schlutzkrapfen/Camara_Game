@@ -67,3 +67,8 @@ pub enum MenuButtonAction {
     BackToSettings,
     Quit,
 }
+#[derive(Component)]
+pub enum FactoryType {
+    Transport,
+    Maker,
+}
