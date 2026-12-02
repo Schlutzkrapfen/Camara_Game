@@ -7,6 +7,7 @@
 #![allow(unused_variables)]
 #![allow(dead_code)]
 mod buildbuilds;
+mod buildings;
 mod client;
 mod enums;
 mod menu;
@@ -14,6 +15,8 @@ mod protocol;
 mod server;
 mod shared;
 mod ui;
+
+use crate::buildings::building_assets::BuildingResource;
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::menu::MenuPlugin;
@@ -44,6 +47,8 @@ struct OnMainMenuScreen;
 // Tag component used to tag entities added on the settings menu screen
 #[derive(Component)]
 struct OnSettingsMenuScreen;
+#[derive(Resource, Default)]
+pub struct CurrentBuilding(pub i32);
 
 // Tag component used to tag entities added on the display settings menu screen
 #[derive(Component)]

@@ -1,4 +1,5 @@
 use bevy::{ecs::component::Component, sprite_render::TileOrientation, state::state::States};
+use serde::Deserialize;
 
 pub fn orientation_to_u8(o: TileOrientation) -> u8 {
     match o {
@@ -67,8 +68,9 @@ pub enum MenuButtonAction {
     BackToSettings,
     Quit,
 }
-#[derive(Component)]
+#[derive(Component, Default, Clone, Deserialize)]
 pub enum FactoryType {
+    #[default]
     Transport,
     Maker,
 }
