@@ -3,7 +3,8 @@ use serde::Deserialize;
 use std::collections::HashMap;
 
 use crate::enums::FactoryType;
-
+#[derive(Resource, Default)]
+pub struct BuildingIndex(pub HashMap<u32, Handle<BuildingResource>>);
 #[derive(Asset, TypePath, Deserialize, Clone)]
 #[serde(default)]
 pub struct BuildingResource {
@@ -41,17 +42,35 @@ impl Default for BuildingResource {
 }
 
 #[derive(Resource)]
-struct BuildingAssets(Vec<Handle<BuildingResource>>);
-
-fn load_buildings(mut commands: Commands, assets: Res<AssetServer>) {
-    let handle = assets.load("buildings/furnace.building.ron");
-    commands.insert_resource(BuildingAssets(vec![handle]));
+pub struct BuildingHandles {
+    pub conveyor_belt: Handle<BuildingResource>,
+    pub lawnmower: Handle<BuildingResource>,
+}
+pub fn load_buildings(mut commands: Commands, assets: Res<AssetServer>) {
+    commands.insert_resource(BuildingHandles {
+        conveyor_belt: assets.load("Resources/buildings/conveyor_belt.building.ron"),
+        lawnmower: assets.load("Resources/buildings/lawnmower.building.ron"),
+    });
+}
+fn use_buildings(handles: Res<BuildingHandles>, buildings: Res<Assets<BuildingResource>>) {
+    if let Some(b) = buildings.get(&handles.conveyor_belt) {
+        info!("building {} size {:?}", b.id, b.size);
+    }
 }
 
-fn use_buildings(handles: Res<BuildingAssets>, buildings: Res<Assets<BuildingResource>>) {
-    for handle in &handles.0 {
-        if let Some(b) = buildings.get(handle) {
-            info!("building {} size {:?}", b.id, b.size);
+pub fn build_index(
+    mut index: ResMut<BuildingIndex>,
+    buildings: Res<Assets<BuildingResource>>,
+    assets: Res<AssetServer>,
+    mut events: MessageReader<AssetEvent<BuildingResource>>,
+) {
+    for event in events.read() {
+        if let AssetEvent::LoadedWithDependencies { id } = event {
+            if let Some(b) = buildings.get(*id) {
+                if let Some(handle) = assets.get_id_handle(*id) {
+                    index.0.insert(b.id, handle);
+                }
+            }
         }
     }
 }

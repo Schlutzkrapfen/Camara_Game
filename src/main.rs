@@ -48,7 +48,7 @@ struct OnMainMenuScreen;
 #[derive(Component)]
 struct OnSettingsMenuScreen;
 #[derive(Resource, Default)]
-pub struct CurrentBuilding(pub i32);
+pub struct CurrentBuilding(pub BuildingResource);
 
 // Tag component used to tag entities added on the display settings menu screen
 #[derive(Component)]
