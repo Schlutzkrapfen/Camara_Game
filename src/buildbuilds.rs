@@ -50,8 +50,11 @@ pub fn place_tiles(
     let cell = (local / tile).floor().as_ivec2();
     for x in 0..size.x {
         for y in 0..size.y {
-            let cur_pos: IVec2 = IVec2::new(cell.x + x - 1, cell.y + y - 1);
-            build(chunk, data, cell.as_uvec2(), rotation);
+            info!("x{}", x);
+            let cur_pos: IVec2 = IVec2::new(cell.x + x, cell.y + y);
+
+            info!("size{}", cur_pos);
+            build(chunk, data, cur_pos.as_uvec2(), rotation);
         }
     }
 }
