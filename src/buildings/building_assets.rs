@@ -1,11 +1,11 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 use std::collections::HashMap;
-
+pub struct BuildingAssets;
 use crate::enums::FactoryType;
 #[derive(Resource, Default)]
 pub struct BuildingIndex(pub HashMap<u32, Handle<BuildingResource>>);
-#[derive(Asset, TypePath, Deserialize, Clone)]
+#[derive(Asset, TypePath, Deserialize, Clone, Resource)]
 #[serde(default)]
 pub struct BuildingResource {
     pub id: u32,
@@ -20,6 +20,12 @@ pub struct BuildingResource {
     pub input_size: i32,
     pub buildcost: i32,
     pub factory_type: FactoryType,
+}
+
+impl Plugin for BuildingAssets {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, (load_buildings, build_index));
+    }
 }
 
 impl Default for BuildingResource {

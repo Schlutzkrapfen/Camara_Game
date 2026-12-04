@@ -1,6 +1,9 @@
 use std::sync::Mutex;
 
+use crate::CurrentBuilding;
 use crate::buildbuilds::*;
+use crate::buildings::BuildingIndex;
+use crate::buildings::BuildingResource;
 use crate::enums::*;
 use crate::protocol::*;
 use crate::shared::*;
@@ -85,7 +88,9 @@ fn spawn_tile(
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     mut sender: Option<Single<&mut MessageSender<BuildingPlaced>>>,
     mut buildings: ResMut<ServerBuildings>,
-    // ...
+    building_ind: Res<BuildingIndex>,
+
+    current: Res<CurrentBuilding>, // ...
 ) {
     if !mouse.just_pressed(MouseButton::Left) {
         return;
@@ -105,6 +110,8 @@ fn spawn_tile(
         error!("GridMap non found!");
         return;
     };
+    let buildingdata = building_ind.0.get(&current.0);
+    //for
 
     place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap());
     let building = BuildingData {

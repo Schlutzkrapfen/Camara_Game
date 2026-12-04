@@ -14,14 +14,17 @@ mod menu;
 mod protocol;
 mod server;
 mod shared;
+mod switchbuildgs;
 mod ui;
 
 use crate::buildings::building_assets::BuildingResource;
+use crate::buildings::{BuildingAssets, BuildingIndex};
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::menu::MenuPlugin;
 use crate::protocol::Inputs;
 use crate::shared::SharedPlugin;
+use crate::switchbuildgs::SwitchBuilding;
 use crate::ui::UiPlugin;
 use bevy::prelude::*;
 use bevy::{post_process::bloom::Bloom, prelude::*};
@@ -48,7 +51,7 @@ struct OnMainMenuScreen;
 #[derive(Component)]
 struct OnSettingsMenuScreen;
 #[derive(Resource, Default)]
-pub struct CurrentBuilding(pub BuildingResource);
+pub struct CurrentBuilding(pub u32);
 
 // Tag component used to tag entities added on the display settings menu screen
 #[derive(Component)]
@@ -73,6 +76,8 @@ fn main() {
     app.add_plugins(DefaultPlugins);
     app.init_state::<enums::GameState>();
     app.init_state::<enums::MenuState>();
+    app.init_resource::<BuildingIndex>();
+    app.init_resource::<CurrentBuilding>();
     app.add_plugins(RonAssetPlugin::<BuildingResource>::new(&[
         "building.building_assets",
     ]));
@@ -92,6 +97,9 @@ fn main() {
     app.init_resource::<NextBuildingId>();
     app.add_plugins(SharedPlugin);
     app.add_plugins(UiPlugin);
+    app.add_plugins(SwitchBuilding);
+    app.add_plugins(BuildingAssets);
+
     app.add_plugins(MenuPlugin);
 
     app.add_systems(Startup, setup_camera);
