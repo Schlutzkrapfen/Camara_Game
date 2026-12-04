@@ -24,7 +24,8 @@ pub struct BuildingResource {
 
 impl Plugin for BuildingAssets {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (load_buildings, build_index));
+        app.add_systems(Startup, load_buildings);
+        app.add_systems(Update, build_index);
     }
 }
 

@@ -1,5 +1,8 @@
 //! The client plugin.
+use crate::CurrentBuilding;
 use crate::buildbuilds::*;
+use crate::buildings::BuildingIndex;
+use crate::buildings::BuildingResource;
 use crate::enums::*;
 use crate::protocol::*;
 use crate::shared::*;
@@ -111,6 +114,10 @@ fn spawn_tile(
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     mut sender: Single<&mut MessageSender<BuildingPlaced>>,
+    building_ind: Res<BuildingIndex>,
+    assets: Res<Assets<BuildingResource>>,
+    building_as: Res<Assets<BuildingResource>>,
+    current: Res<CurrentBuilding>, // ...
 ) {
     if !mouse.just_pressed(MouseButton::Left) {
         return;
@@ -130,7 +137,6 @@ fn spawn_tile(
     let building = BuildingData {
         id: 1,
         tile: world_pos,
-        kind: 0,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
 
@@ -139,7 +145,12 @@ fn spawn_tile(
         error!("GridMap non found!");
         return;
     };
-    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap());
+    let buildingdata = building_ind.0.get(&current.0); // Option<&Handle<BuildingResource>>
+    let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+    let buildingdata = building_as.get(buildingdata).unwrap();
+    let size = buildingdata.size;
+
+    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap(), size);
 }
 fn log_connected(query: Query<Entity, Added<Connected>>) {
     for entity in &query {
@@ -156,6 +167,9 @@ fn receive_position(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     assets: Res<AssetServer>,
     mut receivers: Query<(Entity, &mut MessageReceiver<BuildingPlaced>)>,
+
+    building_ind: Res<BuildingIndex>,
+    building_as: Res<Assets<BuildingResource>>,
 ) {
     for (server, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
@@ -167,12 +181,17 @@ fn receive_position(
                 warn!("GridMap non found!");
                 continue;
             };
+            let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
+            let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+            let buildingdata = building_as.get(buildingdata).unwrap();
+            let size = buildingdata.size;
 
             place_tiles(
                 chunk,
                 &mut data,
                 msg.0.tile,
                 orientation_from_u8(msg.0.rotation),
+                size,
             );
         }
     }
@@ -181,19 +200,27 @@ fn receive_position(
 fn receive_all_buildings(
     mut receivers: Query<&mut MessageReceiver<AllBuildings>>,
     mut map: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
+    building_ind: Res<BuildingIndex>,
+    building_as: Res<Assets<BuildingResource>>,
 ) {
     let Ok((chunk, mut data)) = map.single_mut() else {
         error!("No Tilemap Found");
         return;
     };
+
     for mut rx in &mut receivers {
         for AllBuildings(list) in rx.receive() {
             for building in list {
+                let buildingdata = building_ind.0.get(&building.id); // Option<&Handle<BuildingResource>>
+                let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+                let buildingdata = building_as.get(buildingdata).unwrap();
+                let size = buildingdata.size;
                 place_tiles(
                     chunk,
                     &mut data,
                     building.tile,
                     orientation_from_u8(building.rotation),
+                    size,
                 );
                 // write the tile into `data` from b.tile, b.kind, b.rotation
             }

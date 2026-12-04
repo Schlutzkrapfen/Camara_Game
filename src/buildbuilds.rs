@@ -40,6 +40,7 @@ pub fn place_tiles(
     data: &mut TilemapChunkTileData,
     position: Vec2,
     rotation: TileOrientation,
+    size: IVec2,
 ) {
     let tile = chunk.tile_display_size.as_vec2();
     let total = chunk.chunk_size.as_vec2() * tile;
@@ -47,6 +48,10 @@ pub fn place_tiles(
     // origine in alto a sinistra del chunk (chunk centrato in 0,0)
     let local = Vec2::new(position.x + total.x / 2.0, position.y + total.y / 2.0);
     let cell = (local / tile).floor().as_ivec2();
-
-    build(chunk, data, cell.as_uvec2(), rotation);
+    for x in 0..size.x {
+        for y in 0..size.y {
+            let cur_pos: IVec2 = IVec2::new(cell.x + x - 1, cell.y + y - 1);
+            build(chunk, data, cell.as_uvec2(), rotation);
+        }
+    }
 }

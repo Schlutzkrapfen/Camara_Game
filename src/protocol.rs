@@ -15,7 +15,6 @@ pub struct Player;
 pub struct BuildingData {
     pub id: u32, // so later messages can refer to it
     pub tile: Vec2,
-    pub kind: u16, // index into your BuildingResource definitions
     pub rotation: u8,
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]

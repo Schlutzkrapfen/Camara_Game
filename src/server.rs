@@ -89,6 +89,7 @@ fn spawn_tile(
     mut sender: Option<Single<&mut MessageSender<BuildingPlaced>>>,
     mut buildings: ResMut<ServerBuildings>,
     building_ind: Res<BuildingIndex>,
+    assets: Res<Assets<BuildingResource>>,
 
     current: Res<CurrentBuilding>, // ...
 ) {
@@ -110,16 +111,19 @@ fn spawn_tile(
         error!("GridMap non found!");
         return;
     };
-    let buildingdata = building_ind.0.get(&current.0);
-    //for
+    let buildingdata = building_ind.0.get(&current.0); // Option<&Handle<BuildingResource>>
+    let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+    let buildingdata = assets.get(buildingdata).unwrap();
+    let size = buildingdata.size;
 
-    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap());
     let building = BuildingData {
-        id: 1,
+        id: buildingdata.id,
         tile: world_pos,
-        kind: 0,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
+    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap(), size);
+    //for
+
     buildings.0.push(building.clone());
     if let Some(sender) = sender.as_mut() {
         sender.send::<Channel1>(BuildingPlaced(building));
@@ -163,6 +167,8 @@ fn receive_position(
     assets: Res<AssetServer>,
     mut receivers: Query<(Entity, &mut MessageReceiver<BuildingPlaced>)>,
     mut buildings: ResMut<ServerBuildings>,
+    building_ind: Res<BuildingIndex>,
+    building_as: Res<Assets<BuildingResource>>,
 ) {
     for (client, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
@@ -176,11 +182,16 @@ fn receive_position(
             };
 
             buildings.0.push(msg.0.clone());
+            let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
+            let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+            let buildingdata = building_as.get(buildingdata).unwrap();
+            let size = buildingdata.size;
             place_tiles(
                 chunk,
                 &mut data,
                 msg.0.tile,
                 orientation_from_u8(msg.0.rotation),
+                size,
             );
         }
     }
