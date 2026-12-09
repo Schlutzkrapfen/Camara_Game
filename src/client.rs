@@ -134,13 +134,7 @@ fn spawn_tile(
     let Ok(world_pos) = camera.viewport_to_world_2d(camera_transform, cursor_pos) else {
         return;
     };
-    let building = BuildingData {
-        id: 1,
-        tile: world_pos,
-        rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
-    };
 
-    sender.send::<Channel1>(BuildingPlaced(building));
     let Ok((chunk, mut data)) = query.single_mut() else {
         error!("GridMap non found!");
         return;
@@ -149,6 +143,13 @@ fn spawn_tile(
     let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
     let buildingdata = building_as.get(buildingdata).unwrap();
     let size = buildingdata.size;
+    let id = buildingdata.id;
+    let building = BuildingData {
+        id: id,
+        tile: world_pos,
+        rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
+    };
+    sender.send::<Channel1>(BuildingPlaced(building));
 
     place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap(), size);
 }
