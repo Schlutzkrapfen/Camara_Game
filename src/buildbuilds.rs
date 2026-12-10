@@ -24,7 +24,7 @@ pub fn build(
     let index = (grid_pos.y * chunk.chunk_size.x + grid_pos.x) as usize;
 
     data.0[index] = Some(TileData {
-        tileset_index: 0,
+        tileset_index: 14,
         color: Color::WHITE,
         visible: true,
         orientation: rotation,
@@ -57,4 +57,49 @@ pub fn place_tiles(
             build(chunk, data, cur_pos.as_uvec2(), rotation);
         }
     }
+}
+
+pub fn get_rotation_out_of_size(x: f32, y: f32, rotation: TileOrientation) -> Vec2 {
+    match rotation {
+        TileOrientation::Rotate90 => vec2(-y, x),
+        TileOrientation::Rotate180 => vec2(-x, -y),
+        TileOrientation::MirrorHRotate270 => vec2(y, -x),
+        _ => vec2(x, y),
+    }
+}
+
+fn area_is_free(
+    chunk: &TilemapChunk,
+    data: &TilemapChunkTileData,
+    origin: UVec2,
+    size: UVec2,
+) -> bool {
+    for dy in 0..size.y {
+        for dx in 0..size.x {
+            let p = origin + UVec2::new(dx, dy);
+            // out of bounds counts as blocked
+            if p.x >= chunk.chunk_size.x || p.y >= chunk.chunk_size.y {
+                return false;
+            }
+            if is_occupied(chunk, data, p) {
+                return false;
+            }
+        }
+    }
+    true
+}
+fn tile_at<'a>(
+    chunk: &TilemapChunk,
+    data: &'a TilemapChunkTileData,
+    pos: UVec2,
+) -> Option<&'a TileData> {
+    if pos.x >= chunk.chunk_size.x || pos.y >= chunk.chunk_size.y {
+        return None;
+    }
+    let idx = (pos.y * chunk.chunk_size.x + pos.x) as usize;
+    data.0.get(idx)?.as_ref()
+}
+
+fn is_occupied(chunk: &TilemapChunk, data: &TilemapChunkTileData, pos: UVec2) -> bool {
+    tile_at(chunk, data, pos).is_some()
 }

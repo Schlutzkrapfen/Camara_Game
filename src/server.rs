@@ -133,8 +133,9 @@ fn spawn_tile(
 #[derive(Component)]
 struct GridMap;
 fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let chunk_size = UVec2::splat(100);
-    let tile_display_size = UVec2::splat(100);
+    let chunk_size = UVec2::new(136, 136);
+
+    let tile_display_size = UVec2::new(100, 100);
 
     let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
 
@@ -146,9 +147,12 @@ fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
             tileset: assets
                 .load_builder()
                 .with_settings(|settings: &mut ImageLoaderSettings| {
-                    settings.array_layout = Some(ImageArrayLayout::RowCount { rows: 2 });
+                    settings.array_layout = Some(ImageArrayLayout::GridCount {
+                        columns: (20),
+                        rows: (4),
+                    });
                 })
-                .load::<Image>("tiles.png"),
+                .load::<Image>("tileset.png"),
             alpha_mode: AlphaMode2d::Blend,
         },
         TilemapChunkTileData(tile_data),
