@@ -1,3 +1,4 @@
+use std::char::UNICODE_VERSION;
 use std::sync::Mutex;
 
 use bevy::prelude::*;
@@ -5,6 +6,7 @@ pub struct BuildingBuildsPlugin;
 
 pub const FIXED_TIMESTEP_HZ: f64 = 64.0;
 pub const TILEDISPLAYSIZE: UVec2 = UVec2::splat(100);
+pub const TILESET_SIZE: UVec2 = UVec2::new(20, 4);
 
 pub static ROTATION: Mutex<TileOrientation> = Mutex::new(TileOrientation::Default);
 
@@ -15,6 +17,7 @@ pub fn build(
     chunk: &TilemapChunk,
     data: &mut TilemapChunkTileData,
     grid_pos: UVec2,
+    tile_pos: UVec2,
     rotation: TileOrientation,
 ) {
     if grid_pos.x >= chunk.chunk_size.x || grid_pos.y >= chunk.chunk_size.y {
@@ -22,9 +25,10 @@ pub fn build(
     }
 
     let index = (grid_pos.y * chunk.chunk_size.x + grid_pos.x) as usize;
+    let tilest_cur = change_position_to_tileset_index(tile_pos);
 
     data.0[index] = Some(TileData {
-        tileset_index: 14,
+        tileset_index: tilest_cur,
         color: Color::WHITE,
         visible: true,
         orientation: rotation,
@@ -40,7 +44,8 @@ pub fn place_tiles(
     data: &mut TilemapChunkTileData,
     position: Vec2,
     rotation: TileOrientation,
-    size: IVec2,
+    tile_pos: UVec2,
+    size: UVec2,
 ) {
     let tile = chunk.tile_display_size.as_vec2();
     let total = chunk.chunk_size.as_vec2() * tile;
@@ -51,10 +56,14 @@ pub fn place_tiles(
     for x in 0..size.x {
         for y in 0..size.y {
             info!("x{}", x);
-            let cur_pos: IVec2 = IVec2::new(cell.x + x, cell.y + y);
+            let cur_pos: IVec2 = IVec2::new(cell.x + x as i32, cell.y + y as i32);
+            let cur_tile_pos: UVec2 = UVec2 {
+                x: (x + tile_pos.x),
+                y: (y + tile_pos.y),
+            };
 
             info!("size{}", cur_pos);
-            build(chunk, data, cur_pos.as_uvec2(), rotation);
+            build(chunk, data, cur_pos.as_uvec2(), cur_tile_pos, rotation);
         }
     }
 }
@@ -66,6 +75,10 @@ pub fn get_rotation_out_of_size(x: f32, y: f32, rotation: TileOrientation) -> Ve
         TileOrientation::MirrorHRotate270 => vec2(y, -x),
         _ => vec2(x, y),
     }
+}
+
+fn change_position_to_tileset_index(pos: UVec2) -> u16 {
+    (pos.y * TILESET_SIZE.x + pos.x) as u16
 }
 
 fn area_is_free(

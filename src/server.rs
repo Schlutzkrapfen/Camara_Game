@@ -3,6 +3,8 @@ use std::sync::Mutex;
 use crate::CurrentBuilding;
 use crate::buildbuilds::*;
 use crate::buildings::BuildingIndex;
+
+use crate::buildbuilds::TILESET_SIZE;
 use crate::buildings::BuildingResource;
 use crate::enums::*;
 use crate::protocol::*;
@@ -114,6 +116,7 @@ fn spawn_tile(
     let buildingdata = building_ind.0.get(&current.0); // Option<&Handle<BuildingResource>>
     let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
     let buildingdata = assets.get(buildingdata).unwrap();
+    let positiontile = buildingdata.position_tilemap;
     let size = buildingdata.size;
 
     let building = BuildingData {
@@ -121,7 +124,14 @@ fn spawn_tile(
         tile: world_pos,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
-    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap(), size);
+    place_tiles(
+        chunk,
+        &mut data,
+        world_pos,
+        *ROTATION.lock().unwrap(),
+        positiontile,
+        size,
+    );
     //for
 
     buildings.0.push(building.clone());
@@ -148,8 +158,8 @@ fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
                 .load_builder()
                 .with_settings(|settings: &mut ImageLoaderSettings| {
                     settings.array_layout = Some(ImageArrayLayout::GridCount {
-                        columns: (20),
-                        rows: (4),
+                        columns: (TILESET_SIZE.x),
+                        rows: (TILESET_SIZE.y),
                     });
                 })
                 .load::<Image>("tileset.png"),
@@ -189,12 +199,14 @@ fn receive_position(
             let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
             let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
             let buildingdata = building_as.get(buildingdata).unwrap();
+            let positiontile = buildingdata.position_tilemap;
             let size = buildingdata.size;
             place_tiles(
                 chunk,
                 &mut data,
                 msg.0.tile,
                 orientation_from_u8(msg.0.rotation),
+                positiontile,
                 size,
             );
         }

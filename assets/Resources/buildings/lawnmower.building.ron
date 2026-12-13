@@ -3,7 +3,7 @@
     id: 1,
     size: (3, 3),
     craft_time: 2.5,
-    position_tilemap: (0,0),
+    position_tilemap: (4,0),
     buildcost: 10,
     output: ["iron_plate"],
 )

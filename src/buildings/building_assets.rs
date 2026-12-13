@@ -9,8 +9,8 @@ pub struct BuildingIndex(pub HashMap<u32, Handle<BuildingResource>>);
 #[serde(default)]
 pub struct BuildingResource {
     pub id: u32,
-    pub size: IVec2,
-    pub position_tilemap: IVec2,
+    pub size: UVec2,
+    pub position_tilemap: UVec2,
     pub tilemap_id: i32,
     pub craft_time: f32,
     //pub input: Vec<ItemKind>,
@@ -33,8 +33,8 @@ impl Default for BuildingResource {
     fn default() -> Self {
         Self {
             id: 0,
-            size: IVec2::new(1, 1),
-            position_tilemap: IVec2::ZERO,
+            size: UVec2::new(1, 1),
+            position_tilemap: UVec2::ZERO,
             tilemap_id: 0,
             craft_time: 0.1,
             //input: vec![],

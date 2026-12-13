@@ -144,6 +144,7 @@ fn spawn_tile(
     let buildingdata = building_as.get(buildingdata).unwrap();
     let size = buildingdata.size;
     let id = buildingdata.id;
+    let positiontile = buildingdata.position_tilemap;
     let building = BuildingData {
         id: id,
         tile: world_pos,
@@ -151,7 +152,14 @@ fn spawn_tile(
     };
     sender.send::<Channel1>(BuildingPlaced(building));
 
-    place_tiles(chunk, &mut data, world_pos, *ROTATION.lock().unwrap(), size);
+    place_tiles(
+        chunk,
+        &mut data,
+        world_pos,
+        *ROTATION.lock().unwrap(),
+        positiontile,
+        size,
+    );
 }
 fn log_connected(query: Query<Entity, Added<Connected>>) {
     for entity in &query {
@@ -185,6 +193,7 @@ fn receive_position(
             let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
             let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
             let buildingdata = building_as.get(buildingdata).unwrap();
+            let positiontile = buildingdata.position_tilemap;
             let size = buildingdata.size;
 
             place_tiles(
@@ -192,6 +201,7 @@ fn receive_position(
                 &mut data,
                 msg.0.tile,
                 orientation_from_u8(msg.0.rotation),
+                positiontile,
                 size,
             );
         }
@@ -215,12 +225,14 @@ fn receive_all_buildings(
                 let buildingdata = building_ind.0.get(&building.id); // Option<&Handle<BuildingResource>>
                 let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
                 let buildingdata = building_as.get(buildingdata).unwrap();
+                let positiontile = buildingdata.position_tilemap;
                 let size = buildingdata.size;
                 place_tiles(
                     chunk,
                     &mut data,
                     building.tile,
                     orientation_from_u8(building.rotation),
+                    positiontile,
                     size,
                 );
                 // write the tile into `data` from b.tile, b.kind, b.rotation
