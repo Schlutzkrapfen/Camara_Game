@@ -55,25 +55,25 @@ pub fn place_tiles(
     let cell = (local / tile).floor().as_ivec2();
     for x in 0..size.x {
         for y in 0..size.y {
-            info!("x{}", x);
             let cur_pos: IVec2 = IVec2::new(cell.x + x as i32, cell.y + y as i32);
+            let rotated_tile = get_rotation_out_of_size(x as f32, y as f32, size, rotation);
             let cur_tile_pos: UVec2 = UVec2 {
-                x: (x + tile_pos.x),
-                y: (y + tile_pos.y),
+                x: (rotated_tile.x + tile_pos.x as f32) as u32,
+                y: (rotated_tile.y + tile_pos.y as f32) as u32,
             };
+            info!("Tileset{:?} ", cur_tile_pos);
 
-            info!("size{}", cur_pos);
             build(chunk, data, cur_pos.as_uvec2(), cur_tile_pos, rotation);
         }
     }
 }
 
-pub fn get_rotation_out_of_size(x: f32, y: f32, rotation: TileOrientation) -> Vec2 {
+pub fn get_rotation_out_of_size(x: f32, y: f32, size: UVec2, rotation: TileOrientation) -> Vec2 {
     match rotation {
-        TileOrientation::Rotate90 => vec2(-y, x),
-        TileOrientation::Rotate180 => vec2(-x, -y),
-        TileOrientation::MirrorHRotate270 => vec2(y, -x),
-        _ => vec2(x, y),
+        TileOrientation::Rotate90 => vec2(y, x),
+        TileOrientation::Rotate180 => vec2(size.x as f32 - 1.0 - x, y),
+        TileOrientation::Rotate270 => vec2(size.y as f32 - y - 1.0, size.x as f32 - 1.0 - x),
+        _ => vec2(x, size.y as f32 - y - 1.0),
     }
 }
 

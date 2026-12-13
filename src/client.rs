@@ -93,9 +93,12 @@ fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
             tileset: assets
                 .load_builder()
                 .with_settings(|settings: &mut ImageLoaderSettings| {
-                    settings.array_layout = Some(ImageArrayLayout::RowCount { rows: 2 });
+                    settings.array_layout = Some(ImageArrayLayout::GridCount {
+                        columns: (TILESET_SIZE.x),
+                        rows: (TILESET_SIZE.y),
+                    });
                 })
-                .load::<Image>("tiles.png"),
+                .load::<Image>("tileset.png"),
             alpha_mode: AlphaMode2d::Blend,
         },
         TilemapChunkTileData(tile_data),
