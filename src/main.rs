@@ -8,6 +8,7 @@
 #![allow(dead_code)]
 mod buildbuilds;
 mod buildings;
+mod canbuild;
 mod client;
 mod enums;
 mod menu;
@@ -21,6 +22,7 @@ use crate::buildings::building_assets::BuildingResource;
 use crate::buildings::{BuildingAssets, BuildingIndex};
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
+use crate::canbuild::CanBuildPlugin;
 use crate::menu::MenuPlugin;
 use crate::protocol::Inputs;
 use crate::shared::SharedPlugin;
@@ -99,6 +101,7 @@ fn main() {
     app.add_plugins(UiPlugin);
     app.add_plugins(SwitchBuilding);
     app.add_plugins(BuildingAssets);
+    app.add_plugins(CanBuildPlugin);
 
     app.add_plugins(MenuPlugin);
 

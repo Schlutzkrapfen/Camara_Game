@@ -1,6 +1,7 @@
 use std::char::UNICODE_VERSION;
 use std::sync::Mutex;
 
+use bevy::image::TextureChannelLayout::Rgba;
 use bevy::prelude::*;
 pub struct BuildingBuildsPlugin;
 
@@ -19,6 +20,7 @@ pub fn build(
     grid_pos: UVec2,
     tile_pos: UVec2,
     rotation: TileOrientation,
+    transparent: bool,
 ) {
     if grid_pos.x >= chunk.chunk_size.x || grid_pos.y >= chunk.chunk_size.y {
         return;
@@ -27,12 +29,21 @@ pub fn build(
     let index = (grid_pos.y * chunk.chunk_size.x + grid_pos.x) as usize;
     let tilest_cur = change_position_to_tileset_index(tile_pos);
 
-    data.0[index] = Some(TileData {
-        tileset_index: tilest_cur,
-        color: Color::WHITE,
-        visible: true,
-        orientation: rotation,
-    });
+    if transparent {
+        data.0[index] = Some(TileData {
+            tileset_index: tilest_cur,
+            color: Color::srgba(1.0, 1.0, 1.0, 0.5),
+            visible: true,
+            orientation: rotation,
+        });
+    } else {
+        data.0[index] = Some(TileData {
+            tileset_index: tilest_cur,
+            color: Color::WHITE,
+            visible: true,
+            orientation: rotation,
+        });
+    }
 
     info!(
         "build at postion {:?} with rotation {:?}",
@@ -46,6 +57,7 @@ pub fn place_tiles(
     rotation: TileOrientation,
     tile_pos: UVec2,
     size: UVec2,
+    transparent: bool,
 ) {
     let tile = chunk.tile_display_size.as_vec2();
     let total = chunk.chunk_size.as_vec2() * tile;
@@ -61,9 +73,15 @@ pub fn place_tiles(
                 x: (rotated_tile.x + tile_pos.x as f32) as u32,
                 y: (rotated_tile.y + tile_pos.y as f32) as u32,
             };
-            info!("Tileset{:?} ", cur_tile_pos);
 
-            build(chunk, data, cur_pos.as_uvec2(), cur_tile_pos, rotation);
+            build(
+                chunk,
+                data,
+                cur_pos.as_uvec2(),
+                cur_tile_pos,
+                rotation,
+                transparent,
+            );
         }
     }
 }

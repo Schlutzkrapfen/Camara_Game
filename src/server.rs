@@ -6,6 +6,7 @@ use crate::buildings::BuildingIndex;
 
 use crate::buildbuilds::TILESET_SIZE;
 use crate::buildings::BuildingResource;
+use crate::canbuild::*;
 use crate::enums::*;
 use crate::protocol::*;
 use crate::shared::*;
@@ -131,6 +132,7 @@ fn spawn_tile(
         *ROTATION.lock().unwrap(),
         positiontile,
         size,
+        false,
     );
     //for
 
@@ -208,6 +210,7 @@ fn receive_position(
                 orientation_from_u8(msg.0.rotation),
                 positiontile,
                 size,
+                false,
             );
         }
     }

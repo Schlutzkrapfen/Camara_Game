@@ -162,6 +162,7 @@ fn spawn_tile(
         *ROTATION.lock().unwrap(),
         positiontile,
         size,
+        false,
     );
 }
 fn log_connected(query: Query<Entity, Added<Connected>>) {
@@ -206,6 +207,7 @@ fn receive_position(
                 orientation_from_u8(msg.0.rotation),
                 positiontile,
                 size,
+                false,
             );
         }
     }
@@ -237,6 +239,7 @@ fn receive_all_buildings(
                     orientation_from_u8(building.rotation),
                     positiontile,
                     size,
+                    false,
                 );
                 // write the tile into `data` from b.tile, b.kind, b.rotation
             }
