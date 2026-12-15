@@ -133,6 +133,7 @@ fn spawn_tile(
         positiontile,
         size,
         false,
+        false,
     );
     //for
 
@@ -210,6 +211,7 @@ fn receive_position(
                 orientation_from_u8(msg.0.rotation),
                 positiontile,
                 size,
+                false,
                 false,
             );
         }

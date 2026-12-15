@@ -58,6 +58,7 @@ pub fn place_tiles(
     tile_pos: UVec2,
     size: UVec2,
     transparent: bool,
+    single_tile: bool,
 ) {
     let tile = chunk.tile_display_size.as_vec2();
     let total = chunk.chunk_size.as_vec2() * tile;
@@ -69,9 +70,15 @@ pub fn place_tiles(
         for y in 0..size.y {
             let cur_pos: IVec2 = IVec2::new(cell.x + x as i32, cell.y + y as i32);
             let rotated_tile = get_rotation_out_of_size(x as f32, y as f32, size, rotation);
-            let cur_tile_pos: UVec2 = UVec2 {
-                x: (rotated_tile.x + tile_pos.x as f32) as u32,
-                y: (rotated_tile.y + tile_pos.y as f32) as u32,
+
+            let cur_tile_pos = if single_tile {
+                tile_pos
+            } else {
+                let r = get_rotation_out_of_size(x as f32, y as f32, size, rotation);
+                UVec2::new(
+                    (r.x + tile_pos.x as f32) as u32,
+                    (r.y + tile_pos.y as f32) as u32,
+                )
             };
 
             build(

@@ -123,7 +123,7 @@ fn update_preview(
     place_tiles(
         chunk, &mut data, world_pos, rotation, position,
         // tile index to write instead of the building's own tile
-        size, true,
+        size, true, false,
     );
     place_tiles(
         chunk1,
@@ -133,6 +133,7 @@ fn update_preview(
         uvec2(0, 0),
         // tile index to write instead of the building's own tile
         size,
+        true,
         true,
     );
 }
