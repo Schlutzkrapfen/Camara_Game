@@ -31,7 +31,7 @@ impl Plugin for SharedPlugin {
         app.register_message::<Message1>()
             .add_direction(NetworkDirection::ServerToClient);
 
-        app.register_message::<BuildingPlaced>()
+        app.register_message::<InputBatch>()
             .add_direction(NetworkDirection::Bidirectional);
 
         app.register_message::<AllBuildings>()

@@ -116,7 +116,7 @@ fn spawn_tile(
     mouse: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
-    mut sender: Single<&mut MessageSender<BuildingPlaced>>,
+    mut sender: Single<&mut MessageSender<GameCommand>>,
     building_ind: Res<BuildingIndex>,
     assets: Res<Assets<BuildingResource>>,
     building_as: Res<Assets<BuildingResource>>,
@@ -149,11 +149,11 @@ fn spawn_tile(
     let id = buildingdata.id;
     let positiontile = buildingdata.position_tilemap;
     let building = BuildingData {
-        id: id,
+        kind: id,
         tile: world_pos,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
-    sender.send::<Channel1>(BuildingPlaced(building));
+    sender.send::<Channel1>(GameCommand::PlaceBuilding(building));
 
     place_tiles(
         chunk,

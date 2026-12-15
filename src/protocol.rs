@@ -6,24 +6,27 @@ use serde::{Deserialize, Serialize};
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct PlayerId(pub PeerId);
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-pub struct Inputs {/* i tuoi campi */}
-
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PlayerSlot(pub u8);
 #[derive(Component)]
 pub struct Player;
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct BuildingData {
-    pub id: u32, // so later messages can refer to it
+    pub kind: u16,
     pub tile: Vec2,
     pub rotation: u8,
 }
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub enum GameCommand {
+    PlaceBuilding(BuildingData),
+    RemoveBuilding { id: u32 },
+}
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct InputBatch {
+    pub confirmed_until: u64,
+    pub commands: Vec<(u64, PlayerSlot, GameCommand)>, // (exec_tick, who, what)
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AllBuildings(pub Vec<BuildingData>);
 // register_message::<AllBuildings>() with NetworkDirection::ServerToClient
-
-/// Server -> Client, afterwards.
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub struct BuildingPlaced(pub BuildingData);
-
-#[derive(Serialize, Deserialize, Clone, Debug)]
-pub struct BuildingRemoved(pub u32);

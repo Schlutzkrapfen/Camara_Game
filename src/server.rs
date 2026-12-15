@@ -121,7 +121,7 @@ fn spawn_tile(
     let size = buildingdata.size;
 
     let building = BuildingData {
-        id: buildingdata.id,
+        kind: buildingdata.id,
         tile: world_pos,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
@@ -182,13 +182,16 @@ fn rotatie_tile(keyboard: Res<ButtonInput<KeyCode>>) {
 fn receive_position(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     assets: Res<AssetServer>,
-    mut receivers: Query<(Entity, &mut MessageReceiver<BuildingPlaced>)>,
+    mut receivers: Query<(Entity, &mut MessageReceiver<GameCommand>)>,
     mut buildings: ResMut<ServerBuildings>,
     building_ind: Res<BuildingIndex>,
     building_as: Res<Assets<BuildingResource>>,
 ) {
     for (client, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
+            if matches!(msg.0, GameCommand::PlaceBuilding(_)) {
+                // build command
+            }
             info!(
                 "Server: ricevuto {:?} with rotation {:?} client {client:?}",
                 msg.0.tile, msg.0.rotation

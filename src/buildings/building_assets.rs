@@ -8,7 +8,7 @@ pub struct BuildingIndex(pub HashMap<u32, Handle<BuildingResource>>);
 #[derive(Asset, TypePath, Deserialize, Clone, Resource)]
 #[serde(default)]
 pub struct BuildingResource {
-    pub id: u32,
+    pub id: u16,
     pub size: UVec2,
     pub position_tilemap: UVec2,
     pub tilemap_id: i32,
@@ -75,7 +75,7 @@ pub fn build_index(
         if let AssetEvent::LoadedWithDependencies { id } = event {
             if let Some(b) = buildings.get(*id) {
                 if let Some(handle) = assets.get_id_handle(*id) {
-                    index.0.insert(b.id, handle);
+                    index.0.insert(b.id as u32, handle);
                 }
             }
         }

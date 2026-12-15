@@ -24,7 +24,6 @@ use crate::buildings::{BuildingAssets, BuildingIndex};
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::canbuild::CanBuildPlugin;
 use crate::menu::MenuPlugin;
-use crate::protocol::Inputs;
 use crate::shared::SharedPlugin;
 use crate::switchbuildgs::SwitchBuilding;
 use crate::ui::UiPlugin;
