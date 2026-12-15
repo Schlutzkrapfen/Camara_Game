@@ -18,7 +18,9 @@ pub struct CanBuildPlugin;
 impl Plugin for CanBuildPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(GameState::Server), setup_tilemap);
+        app.add_systems(OnEnter(GameState::Client), setup_tilemap);
         app.add_systems(Update, (update_preview).run_if(in_state(GameState::Server)));
+        app.add_systems(Update, (update_preview).run_if(in_state(GameState::Client)));
     }
 }
 #[derive(Component)]
@@ -74,7 +76,14 @@ fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
 }
 
 fn update_preview(
-    mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<PrevieMap>>,
+    mut query: Query<
+        (&TilemapChunk, &mut TilemapChunkTileData),
+        (With<PrevieMap>, Without<RightWrong>),
+    >,
+    mut query1: Query<
+        (&TilemapChunk, &mut TilemapChunkTileData),
+        (With<RightWrong>, Without<PrevieMap>),
+    >,
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     building_ind: Res<BuildingIndex>,
@@ -84,9 +93,13 @@ fn update_preview(
     let Ok((chunk, mut data)) = query.single_mut() else {
         return;
     };
+    let Ok((chunk1, mut data1)) = query1.single_mut() else {
+        return;
+    };
 
     // Clear last frame's preview
     data.0.fill(None);
+    data1.0.fill(None);
 
     let (camera, camera_transform) = camera.into_inner();
     let Some(cursor_pos) = window.cursor_position() else {
@@ -111,6 +124,16 @@ fn update_preview(
         chunk, &mut data, world_pos, rotation, position,
         // tile index to write instead of the building's own tile
         size, true,
+    );
+    place_tiles(
+        chunk1,
+        &mut data1,
+        world_pos,
+        rotation,
+        uvec2(0, 0),
+        // tile index to write instead of the building's own tile
+        size,
+        true,
     );
 }
 
