@@ -105,39 +105,3 @@ pub fn get_rotation_out_of_size(x: f32, y: f32, size: UVec2, rotation: TileOrien
 fn change_position_to_tileset_index(pos: UVec2) -> u16 {
     (pos.y * TILESET_SIZE.x + pos.x) as u16
 }
-
-fn area_is_free(
-    chunk: &TilemapChunk,
-    data: &TilemapChunkTileData,
-    origin: UVec2,
-    size: UVec2,
-) -> bool {
-    for dy in 0..size.y {
-        for dx in 0..size.x {
-            let p = origin + UVec2::new(dx, dy);
-            // out of bounds counts as blocked
-            if p.x >= chunk.chunk_size.x || p.y >= chunk.chunk_size.y {
-                return false;
-            }
-            if is_occupied(chunk, data, p) {
-                return false;
-            }
-        }
-    }
-    true
-}
-fn tile_at<'a>(
-    chunk: &TilemapChunk,
-    data: &'a TilemapChunkTileData,
-    pos: UVec2,
-) -> Option<&'a TileData> {
-    if pos.x >= chunk.chunk_size.x || pos.y >= chunk.chunk_size.y {
-        return None;
-    }
-    let idx = (pos.y * chunk.chunk_size.x + pos.x) as usize;
-    data.0.get(idx)?.as_ref()
-}
-
-fn is_occupied(chunk: &TilemapChunk, data: &TilemapChunkTileData, pos: UVec2) -> bool {
-    tile_at(chunk, data, pos).is_some()
-}

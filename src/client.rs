@@ -6,6 +6,7 @@ use crate::buildings::BuildingIndex;
 use crate::buildings::BuildingResource;
 use crate::enums::*;
 use crate::protocol::*;
+use crate::server::GridMap;
 use crate::shared::*;
 use bevy::window::PrimaryWindow;
 use bevy::{
@@ -77,8 +78,6 @@ fn startup(mut commands: Commands) -> Result {
     Ok(())
 }
 
-#[derive(Component)]
-struct GridMap;
 fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
     let chunk_size = UVec2::splat(100);
     let tile_display_size = UVec2::splat(100);

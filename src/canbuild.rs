@@ -2,6 +2,7 @@ use crate::{
     CurrentBuilding,
     buildbuilds::{ROTATION, place_tiles},
     buildings::BuildingIndex,
+    server::GridMap,
 };
 use bevy::{
     image::{ImageArrayLayout, ImageLoaderSettings},
@@ -84,6 +85,10 @@ fn update_preview(
         (&TilemapChunk, &mut TilemapChunkTileData),
         (With<RightWrong>, Without<PrevieMap>),
     >,
+    mut query2: Query<
+        (&TilemapChunk, &mut TilemapChunkTileData),
+        (With<GridMap>, Without<PrevieMap>, Without<RightWrong>),
+    >,
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     building_ind: Res<BuildingIndex>,
@@ -94,6 +99,9 @@ fn update_preview(
         return;
     };
     let Ok((chunk1, mut data1)) = query1.single_mut() else {
+        return;
+    };
+    let Ok((chunk2, data2)) = query2.single_mut() else {
         return;
     };
 
@@ -125,17 +133,56 @@ fn update_preview(
         // tile index to write instead of the building's own tile
         size, true, false,
     );
+    let tile = chunk.tile_display_size.as_vec2();
+    let total = chunk.chunk_size.as_vec2() * tile;
+
+    // origine in alto a sinistra del chunk (chunk centrato in 0,0)
+    let local = Vec2::new(world_pos.x + total.x / 2.0, world_pos.y + total.y / 2.0);
+    let cell = (local / tile).floor().as_ivec2();
+    let building: UVec2 = if area_is_free(chunk2, &data2, cell, size) {
+        UVec2::new(0, 0)
+    } else {
+        UVec2::new(1, 0)
+    };
     place_tiles(
-        chunk1,
-        &mut data1,
-        world_pos,
-        rotation,
-        uvec2(0, 0),
+        chunk1, &mut data1, world_pos, rotation, building,
         // tile index to write instead of the building's own tile
-        size,
-        true,
-        true,
+        size, true, true,
     );
 }
 
 // Placeholder: replace with your real overlap/bounds check
+
+fn area_is_free(
+    chunk: &TilemapChunk,
+    data: &TilemapChunkTileData,
+    origin: IVec2,
+    size: UVec2,
+) -> bool {
+    for dy in 0..size.y {
+        for dx in 0..size.x {
+            let p = origin + IVec2::new(dx as i32, dy as i32);
+            // out of bounds counts as blocked
+
+            if is_occupied(chunk, data, p) {
+                return false;
+            }
+        }
+    }
+    true
+}
+fn tile_at<'a>(
+    chunk: &TilemapChunk,
+    data: &'a TilemapChunkTileData,
+    pos: IVec2,
+) -> Option<&'a TileData> {
+    if pos.x >= chunk.chunk_size.x as i32 || pos.y >= chunk.chunk_size.y as i32 {
+        return None;
+    }
+    let idx = (pos.y * chunk.chunk_size.x as i32 + pos.x) as usize;
+    data.0.get(idx)?.as_ref()
+}
+
+fn is_occupied(chunk: &TilemapChunk, data: &TilemapChunkTileData, pos: IVec2) -> bool {
+    tile_at(chunk, data, pos).is_some()
+}

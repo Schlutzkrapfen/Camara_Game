@@ -143,7 +143,7 @@ fn spawn_tile(
 }
 
 #[derive(Component)]
-struct GridMap;
+pub struct GridMap;
 fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
     let chunk_size = UVec2::new(136, 136);
 
