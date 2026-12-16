@@ -24,6 +24,7 @@ use crate::buildings::{BuildingAssets, BuildingIndex};
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::canbuild::CanBuildPlugin;
 use crate::menu::MenuPlugin;
+use crate::protocol::InputBatch;
 use crate::shared::SharedPlugin;
 use crate::switchbuildgs::SwitchBuilding;
 use crate::ui::UiPlugin;
@@ -63,6 +64,7 @@ struct OnDisplaySettingsMenuScreen;
 struct OnSoundSettingsMenuScreen;
 #[derive(Resource, Default)]
 pub struct NextBuildingId(pub u32);
+
 #[derive(Subcommand, Debug)]
 pub enum Mode {
     Client,
@@ -71,6 +73,10 @@ pub enum Mode {
 /// How quickly should the camera snap to the desired location.
 const CAMERA_DECAY_RATE: f32 = 2.;
 
+#[derive(Resource, Default)]
+pub struct SimTick(pub u64);
+#[derive(Resource, Default)]
+pub struct Outgoing(pub Vec<InputBatch>);
 fn main() {
     let mut app = App::new();
 
@@ -78,6 +84,7 @@ fn main() {
     app.init_state::<enums::GameState>();
     app.init_state::<enums::MenuState>();
     app.init_resource::<BuildingIndex>();
+    app.init_resource::<SimTick>();
     app.init_resource::<CurrentBuilding>();
     app.add_plugins(RonAssetPlugin::<BuildingResource>::new(&[
         "building.building_assets",

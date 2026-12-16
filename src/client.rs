@@ -1,5 +1,6 @@
 //! The client plugin.
 use crate::CurrentBuilding;
+use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::buildings::BuildingIndex;
 use crate::buildings::BuildingResource;
@@ -32,7 +33,6 @@ impl Plugin for ExampleClientPlugin {
             (
                 receive_all_buildings,
                 spawn_tile,
-                receive_position,
                 check_connection,
                 rotatie_tile_client,
             )
@@ -177,40 +177,23 @@ fn check_connection(q: Query<Entity, (With<Client>, Added<Connected>)>) {
     }
 }
 
-fn receive_position(
-    mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
-    assets: Res<AssetServer>,
-    mut receivers: Query<(Entity, &mut MessageReceiver<BuildingPlaced>)>,
-
-    building_ind: Res<BuildingIndex>,
-    building_as: Res<Assets<BuildingResource>>,
+fn handle_input_batches(
+    mut receivers: Query<(Entity, &mut MessageReceiver<InputBatch>)>,
+    cur_tick: Res<SimTick>,
 ) {
-    for (server, mut receiver) in &mut receivers {
-        for msg in receiver.receive() {
-            info!(
-                "Client: ricevuto {:?} with rotation {:?} Server {server:?}",
-                msg.0.tile, msg.0.rotation
-            );
-            let Ok((chunk, mut data)) = query.single_mut() else {
-                warn!("GridMap non found!");
-                continue;
-            };
-            let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
-            let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
-            let buildingdata = building_as.get(buildingdata).unwrap();
-            let positiontile = buildingdata.position_tilemap;
-            let size = buildingdata.size;
+    for (entity, mut receiver) in &mut receivers {
+        for batch in receiver.receive() {
+            let batch_tick = batch.tick;
 
-            place_tiles(
-                chunk,
-                &mut data,
-                msg.0.tile,
-                orientation_from_u8(msg.0.rotation),
-                positiontile,
-                size,
-                false,
-                false,
-            );
+            for (exec_tick, who, command) in batch.commands {
+                let GameCommand::PlaceBuilding(place) = command else {
+                    continue;
+                };
+
+                // exec_tick: the tick this command should run on
+                // who: the PlayerSlot that issued it
+                // place: the inner PlaceBuilding data
+            }
         }
     }
 }
@@ -229,7 +212,7 @@ fn receive_all_buildings(
     for mut rx in &mut receivers {
         for AllBuildings(list) in rx.receive() {
             for building in list {
-                let buildingdata = building_ind.0.get(&building.id); // Option<&Handle<BuildingResource>>
+                let buildingdata = building_ind.0.get(&(building.kind as u32)); // Option<&Handle<BuildingResource>>
                 let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
                 let buildingdata = building_as.get(buildingdata).unwrap();
                 let positiontile = buildingdata.position_tilemap;

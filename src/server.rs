@@ -1,6 +1,7 @@
 use std::sync::Mutex;
 
 use crate::CurrentBuilding;
+use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::buildings::BuildingIndex;
 
@@ -19,6 +20,7 @@ use bevy::{
     prelude::*,
     sprite_render::{AlphaMode2d, TileData, TileOrientation, TilemapChunk, TilemapChunkTileData},
 };
+use lightyear::core::tick;
 use lightyear::prelude::client::*;
 use lightyear::prelude::server::*;
 use lightyear::prelude::*;
@@ -89,9 +91,9 @@ fn spawn_tile(
     mouse: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
-    mut sender: Option<Single<&mut MessageSender<BuildingPlaced>>>,
     mut buildings: ResMut<ServerBuildings>,
     building_ind: Res<BuildingIndex>,
+    tick: Res<SimTick>,
     assets: Res<Assets<BuildingResource>>,
 
     current: Res<CurrentBuilding>, // ...
@@ -138,9 +140,6 @@ fn spawn_tile(
     //for
 
     buildings.0.push(building.clone());
-    if let Some(sender) = sender.as_mut() {
-        sender.send::<Channel1>(BuildingPlaced(building));
-    }
 }
 
 #[derive(Component)]
@@ -189,20 +188,20 @@ fn receive_position(
 ) {
     for (client, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
-            if matches!(msg.0, GameCommand::PlaceBuilding(_)) {
-                // build command
-            }
+            let GameCommand::PlaceBuilding(place): GameCommand = msg else {
+                return; // or `continue;` inside a loop
+            };
             info!(
                 "Server: ricevuto {:?} with rotation {:?} client {client:?}",
-                msg.0.tile, msg.0.rotation
+                place.tile, place.rotation
             );
             let Ok((chunk, mut data)) = query.single_mut() else {
                 warn!("GridMap non found!");
                 continue;
             };
 
-            buildings.0.push(msg.0.clone());
-            let buildingdata = building_ind.0.get(&msg.0.clone().id); // Option<&Handle<BuildingResource>>
+            buildings.0.push(place.clone());
+            let buildingdata = building_ind.0.get(&(place.clone().kind as u32)); // Option<&Handle<BuildingResource>>
             let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
             let buildingdata = building_as.get(buildingdata).unwrap();
             let positiontile = buildingdata.position_tilemap;
@@ -210,8 +209,8 @@ fn receive_position(
             place_tiles(
                 chunk,
                 &mut data,
-                msg.0.tile,
-                orientation_from_u8(msg.0.rotation),
+                place.tile,
+                orientation_from_u8(place.rotation),
                 positiontile,
                 size,
                 false,

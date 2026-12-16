@@ -23,8 +23,8 @@ pub enum GameCommand {
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct InputBatch {
-    pub confirmed_until: u64,
-    pub commands: Vec<(u64, PlayerSlot, GameCommand)>, // (exec_tick, who, what)
+    pub tick: u64,
+    pub commands: Vec<(u32, PlayerSlot, GameCommand)>, // (exec_tick, who, whatconfirmed_until)
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
