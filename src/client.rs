@@ -196,7 +196,7 @@ fn handle_input_batches(
         for batch in receiver.receive() {
             let batch_tick = batch.tick;
 
-            for (exec_tick, who, command) in batch.commands {
+            for (who, command) in batch.commands {
                 let GameCommand::PlaceBuilding(place) = command else {
                     continue;
                 };

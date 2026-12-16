@@ -19,12 +19,12 @@ pub struct BuildingData {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub enum GameCommand {
     PlaceBuilding(BuildingData),
-    RemoveBuilding { id: u32 },
+    RemoveBuilding { tile: Vec2 },
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct InputBatch {
     pub tick: u64,
-    pub commands: Vec<(u32, PlayerSlot, GameCommand)>, // (exec_tick, who, whatconfirmed_until)
+    pub commands: Vec<(PlayerSlot, GameCommand)>, // (exec_tick, who, whatconfirmed_until)
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
