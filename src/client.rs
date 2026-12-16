@@ -4,6 +4,7 @@ use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::buildings::BuildingIndex;
 use crate::buildings::BuildingResource;
+use crate::canbuild::area_is_free;
 use crate::enums::*;
 use crate::protocol::*;
 use crate::server::GridMap;
@@ -141,12 +142,23 @@ fn spawn_tile(
         error!("GridMap non found!");
         return;
     };
+    // origine in alto a sinistra del chunk (chunk centrato in 0,0)
+
     let buildingdata = building_ind.0.get(&current.0); // Option<&Handle<BuildingResource>>
     let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
     let buildingdata = building_as.get(buildingdata).unwrap();
     let size = buildingdata.size;
     let id = buildingdata.id;
     let positiontile = buildingdata.position_tilemap;
+    let tile = chunk.tile_display_size.as_vec2();
+    let total = chunk.chunk_size.as_vec2() * tile;
+    let local = Vec2::new(world_pos.x + total.x / 2.0, world_pos.y + total.y / 2.0);
+    let cell = (local / tile).floor().as_ivec2();
+
+    if !area_is_free(chunk, &data, cell, size) {
+        info!("something is in the way");
+        return;
+    }
     let building = BuildingData {
         kind: id,
         tile: world_pos,

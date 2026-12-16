@@ -133,8 +133,8 @@ fn update_preview(
         // tile index to write instead of the building's own tile
         size, true, false,
     );
-    let tile = chunk.tile_display_size.as_vec2();
-    let total = chunk.chunk_size.as_vec2() * tile;
+    let tile = chunk2.tile_display_size.as_vec2();
+    let total = chunk2.chunk_size.as_vec2() * tile;
 
     // origine in alto a sinistra del chunk (chunk centrato in 0,0)
     let local = Vec2::new(world_pos.x + total.x / 2.0, world_pos.y + total.y / 2.0);
@@ -153,7 +153,7 @@ fn update_preview(
 
 // Placeholder: replace with your real overlap/bounds check
 
-fn area_is_free(
+pub fn area_is_free(
     chunk: &TilemapChunk,
     data: &TilemapChunkTileData,
     origin: IVec2,

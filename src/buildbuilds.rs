@@ -36,6 +36,7 @@ pub fn build(
             visible: true,
             orientation: rotation,
         });
+        return;
     } else {
         data.0[index] = Some(TileData {
             tileset_index: tilest_cur,

@@ -121,6 +121,17 @@ fn spawn_tile(
     let buildingdata = assets.get(buildingdata).unwrap();
     let positiontile = buildingdata.position_tilemap;
     let size = buildingdata.size;
+    let tile = chunk.tile_display_size.as_vec2();
+    let total = chunk.chunk_size.as_vec2() * tile;
+
+    // origine in alto a sinistra del chunk (chunk centrato in 0,0)
+    let local = Vec2::new(world_pos.x + total.x / 2.0, world_pos.y + total.y / 2.0);
+    let cell = (local / tile).floor().as_ivec2();
+
+    if !area_is_free(chunk, &data, cell, size) {
+        info!("something is in the way");
+        return;
+    }
 
     let building = BuildingData {
         kind: buildingdata.id,
