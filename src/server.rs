@@ -1,6 +1,7 @@
 use std::sync::Mutex;
 
 use crate::CurrentBuilding;
+use crate::Outgoing;
 use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::buildings::BuildingIndex;
@@ -33,7 +34,8 @@ impl Plugin for ExampleServerPlugin {
         app.add_observer(handle_new_client);
         app.add_systems(
             Update,
-            (receive_position, spawn_tile, rotatie_tile).run_if(in_state(GameState::Server)),
+            (receive_position, spawn_tile, rotatie_tile, server_broadcast)
+                .run_if(in_state(GameState::Server)),
         );
     }
 }
@@ -63,6 +65,22 @@ fn handle_new_client(
     }
 }
 
+fn server_broadcast(
+    mut simtick: ResMut<SimTick>,
+    mut out: ResMut<Outgoing>,
+    mut senders: Query<&mut MessageSender<InputBatch>>,
+) {
+    let batch = InputBatch {
+        tick: simtick.0,
+        commands: std::mem::take(&mut out.0),
+    };
+
+    for mut sender in &mut senders {
+        sender.send::<Channel1>(batch.clone());
+    }
+
+    simtick.0 += 1;
+}
 #[derive(Resource, Default)]
 pub struct ServerBuildings(Vec<BuildingData>);
 fn startup(mut commands: Commands) -> Result {
@@ -95,6 +113,7 @@ fn spawn_tile(
     building_ind: Res<BuildingIndex>,
     tick: Res<SimTick>,
     assets: Res<Assets<BuildingResource>>,
+    mut out: ResMut<Outgoing>,
 
     current: Res<CurrentBuilding>, // ...
 ) {
@@ -135,13 +154,13 @@ fn spawn_tile(
 
     let building = BuildingData {
         kind: buildingdata.id,
-        tile: world_pos,
+        tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
     place_tiles(
         chunk,
         &mut data,
-        world_pos,
+        cell,
         *ROTATION.lock().unwrap(),
         positiontile,
         size,
@@ -150,6 +169,11 @@ fn spawn_tile(
     );
     //for
 
+    let com = InputCommand {
+        player: 1 as u8,
+        command: GameCommand::PlaceBuilding(building.clone()),
+    };
+    out.0.push(com);
     buildings.0.push(building.clone());
 }
 
@@ -195,11 +219,12 @@ fn receive_position(
     mut receivers: Query<(Entity, &mut MessageReceiver<GameCommand>)>,
     mut buildings: ResMut<ServerBuildings>,
     building_ind: Res<BuildingIndex>,
+    mut out: ResMut<Outgoing>,
     building_as: Res<Assets<BuildingResource>>,
 ) {
     for (client, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
-            let GameCommand::PlaceBuilding(place): GameCommand = msg else {
+            let GameCommand::PlaceBuilding(place): GameCommand = msg.clone() else {
                 return; // or `continue;` inside a loop
             };
             info!(
@@ -217,6 +242,15 @@ fn receive_position(
             let buildingdata = building_as.get(buildingdata).unwrap();
             let positiontile = buildingdata.position_tilemap;
             let size = buildingdata.size;
+            let tile = chunk.tile_display_size.as_vec2();
+            let total = chunk.chunk_size.as_vec2() * tile;
+
+            // origine in alto a sinistra del chunk (chunk centrato in 0,0)
+
+            if !area_is_free(chunk, &data, place.tile, size) {
+                info!("something is in the way");
+                return;
+            }
             place_tiles(
                 chunk,
                 &mut data,
@@ -227,6 +261,11 @@ fn receive_position(
                 false,
                 false,
             );
+            let com = InputCommand {
+                player: 1 as u8,
+                command: msg,
+            };
+            out.0.push(com);
         }
     }
 }

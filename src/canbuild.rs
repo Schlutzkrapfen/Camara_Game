@@ -128,24 +128,24 @@ fn update_preview(
     let size = building.size;
     let position = building.position_tilemap;
 
-    place_tiles(
-        chunk, &mut data, world_pos, rotation, position,
-        // tile index to write instead of the building's own tile
-        size, true, false,
-    );
     let tile = chunk2.tile_display_size.as_vec2();
     let total = chunk2.chunk_size.as_vec2() * tile;
 
     // origine in alto a sinistra del chunk (chunk centrato in 0,0)
     let local = Vec2::new(world_pos.x + total.x / 2.0, world_pos.y + total.y / 2.0);
     let cell = (local / tile).floor().as_ivec2();
+    place_tiles(
+        chunk, &mut data, cell, rotation, position,
+        // tile index to write instead of the building's own tile
+        size, true, false,
+    );
     let building: UVec2 = if area_is_free(chunk2, &data2, cell, size) {
         UVec2::new(0, 0)
     } else {
         UVec2::new(1, 0)
     };
     place_tiles(
-        chunk1, &mut data1, world_pos, rotation, building,
+        chunk1, &mut data1, cell, rotation, building,
         // tile index to write instead of the building's own tile
         size, true, true,
     );

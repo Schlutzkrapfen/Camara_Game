@@ -6,14 +6,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct PlayerId(pub PeerId);
 
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct PlayerSlot(pub u8);
 #[derive(Component)]
 pub struct Player;
 #[derive(Component, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct BuildingData {
     pub kind: u16,
-    pub tile: Vec2,
+    pub tile: IVec2,
     pub rotation: u8,
 }
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -22,9 +20,14 @@ pub enum GameCommand {
     RemoveBuilding { tile: Vec2 },
 }
 #[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct InputCommand {
+    pub player: u8,
+    pub command: GameCommand,
+}
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct InputBatch {
     pub tick: u64,
-    pub commands: Vec<(PlayerSlot, GameCommand)>, // (exec_tick, who, whatconfirmed_until)
+    pub commands: Vec<InputCommand>, // (exec_tick, who, whatconfirmed_until)
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

@@ -23,8 +23,10 @@ use crate::buildings::{BuildingAssets, BuildingIndex};
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::canbuild::CanBuildPlugin;
+use crate::enums::FactoryType;
 use crate::menu::MenuPlugin;
-use crate::protocol::InputBatch;
+use crate::protocol::{InputBatch, InputCommand};
+
 use crate::shared::SharedPlugin;
 use crate::switchbuildgs::SwitchBuilding;
 use crate::ui::UiPlugin;
@@ -37,8 +39,14 @@ use lightyear::connection::server::Start;
 use lightyear::prelude::client::ClientPlugins;
 use lightyear::prelude::server::ServerPlugins;
 use lightyear::prelude::*;
+use std::collections::HashMap;
 
 /// CLI options to create an [`App`]
+#[derive(Resource, Default)]
+pub struct BuildingGrid {
+    tile_to_origin: HashMap<IVec2, IVec2>, // every occupied tile -> origin
+    origin_to_type: HashMap<IVec2, FactoryType>, // origin -> building type
+}
 #[derive(Parser, Debug)]
 #[command(version, about)]
 pub struct Cli {
@@ -76,7 +84,7 @@ const CAMERA_DECAY_RATE: f32 = 2.;
 #[derive(Resource, Default)]
 pub struct SimTick(pub u64);
 #[derive(Resource, Default)]
-pub struct Outgoing(pub Vec<InputBatch>);
+pub struct Outgoing(pub Vec<InputCommand>);
 fn main() {
     let mut app = App::new();
 
@@ -85,6 +93,8 @@ fn main() {
     app.init_state::<enums::MenuState>();
     app.init_resource::<BuildingIndex>();
     app.init_resource::<SimTick>();
+    app.init_resource::<Outgoing>();
+    app.init_resource::<BuildingGrid>();
     app.init_resource::<CurrentBuilding>();
     app.add_plugins(RonAssetPlugin::<BuildingResource>::new(&[
         "building.building_assets",

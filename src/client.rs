@@ -1,4 +1,5 @@
 //! The client plugin.
+use crate::BuildingGrid;
 use crate::CurrentBuilding;
 use crate::SimTick;
 use crate::buildbuilds::*;
@@ -37,6 +38,7 @@ impl Plugin for ExampleClientPlugin {
                 spawn_tile,
                 check_connection,
                 rotatie_tile_client,
+                handle_input_batches,
             )
                 .run_if(in_state(GameState::Client)),
         );
@@ -161,7 +163,7 @@ fn spawn_tile(
     }
     let building = BuildingData {
         kind: id,
-        tile: world_pos,
+        tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
     };
     sender.send::<Channel1>(GameCommand::PlaceBuilding(building));
@@ -169,7 +171,7 @@ fn spawn_tile(
     place_tiles(
         chunk,
         &mut data,
-        world_pos,
+        cell,
         *ROTATION.lock().unwrap(),
         positiontile,
         size,
@@ -191,20 +193,57 @@ fn check_connection(q: Query<Entity, (With<Client>, Added<Connected>)>) {
 fn handle_input_batches(
     mut receivers: Query<(Entity, &mut MessageReceiver<InputBatch>)>,
     cur_tick: Res<SimTick>,
+    building_ind: Res<BuildingIndex>,
+    building_as: Res<Assets<BuildingResource>>,
+    mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
+    bulding_grid: Res<BuildingGrid>,
 ) {
     for (entity, mut receiver) in &mut receivers {
         for batch in receiver.receive() {
-            let batch_tick = batch.tick;
+            let Ok((chunk, mut data)) = query.single_mut() else {
+                warn!("GridMap non found!");
+                continue;
+            };
 
-            for (who, command) in batch.commands {
-                let GameCommand::PlaceBuilding(place) = command else {
+            let batch_tick = batch.tick;
+            let batch_com = batch.commands;
+
+            for input in batch_com {
+                let GameCommand::PlaceBuilding(place) = &input.command else {
                     continue;
                 };
 
-                // exec_tick: the tick this command should run on
-                // who: the PlayerSlot that issued it
-                // place: the inner PlaceBuilding data
+                let buildingdata = building_ind.0.get(&(place.clone().kind as u32)); // Option<&Handle<BuildingResource>>
+                let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
+                let buildingdata = building_as.get(buildingdata).unwrap();
+                let positiontile = buildingdata.position_tilemap;
+                let size = buildingdata.size;
+                let tile = chunk.tile_display_size.as_vec2();
+                let total = chunk.chunk_size.as_vec2() * tile;
+
+                if !area_is_free(chunk, &data, place.tile, size) {
+                    info!("something is in the way");
+                    return;
+                }
+                place_tiles(
+                    chunk,
+                    &mut data,
+                    place.tile,
+                    orientation_from_u8(place.rotation),
+                    positiontile,
+                    size,
+                    false,
+                    false,
+                );
             }
+            //for (who, command) in batch.commands {
+            //    let GameCommand::PlaceBuilding(place) = command else {
+            //        continue;
+            //    };
+
+            // exec_tick: the tick this command should run on
+            // who: the PlayerSlot that issued it
+            // place: the inner PlaceBuilding data
         }
     }
 }
