@@ -33,6 +33,8 @@ impl Plugin for SharedPlugin {
 
         app.register_message::<InputBatch>()
             .add_direction(NetworkDirection::Bidirectional);
+        app.register_message::<GameCommand>()
+            .add_direction(NetworkDirection::ClientToServer);
 
         app.register_message::<AllBuildings>()
             .add_direction(NetworkDirection::ServerToClient);

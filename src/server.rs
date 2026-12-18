@@ -180,9 +180,8 @@ fn spawn_tile(
 #[derive(Component)]
 pub struct GridMap;
 fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let chunk_size = UVec2::new(136, 136);
-
-    let tile_display_size = UVec2::new(100, 100);
+    let chunk_size = CHUNK_SIZE;
+    let tile_display_size = TILE_DISPLAY_SIZE;
 
     let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
 
@@ -225,6 +224,7 @@ fn receive_position(
     for (client, mut receiver) in &mut receivers {
         for msg in receiver.receive() {
             let GameCommand::PlaceBuilding(place): GameCommand = msg.clone() else {
+                info!("Wrong comand?");
                 return; // or `continue;` inside a loop
             };
             info!(

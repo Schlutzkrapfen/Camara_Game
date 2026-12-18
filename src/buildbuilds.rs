@@ -8,6 +8,8 @@ pub struct BuildingBuildsPlugin;
 pub const FIXED_TIMESTEP_HZ: f64 = 64.0;
 pub const TILEDISPLAYSIZE: UVec2 = UVec2::splat(100);
 pub const TILESET_SIZE: UVec2 = UVec2::new(20, 4);
+pub const CHUNK_SIZE: UVec2 = UVec2::splat(136);
+pub const TILE_DISPLAY_SIZE: UVec2 = UVec2::splat(100);
 
 pub static ROTATION: Mutex<TileOrientation> = Mutex::new(TileOrientation::Default);
 

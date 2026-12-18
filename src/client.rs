@@ -34,8 +34,8 @@ impl Plugin for ExampleClientPlugin {
         app.add_systems(
             Update,
             (
-                receive_all_buildings,
                 spawn_tile,
+                receive_all_buildings,
                 check_connection,
                 rotatie_tile_client,
                 handle_input_batches,
@@ -82,8 +82,8 @@ fn startup(mut commands: Commands) -> Result {
 }
 
 fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let chunk_size = UVec2::splat(100);
-    let tile_display_size = UVec2::splat(100);
+    let chunk_size = CHUNK_SIZE;
+    let tile_display_size = TILE_DISPLAY_SIZE;
 
     let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
 
@@ -144,7 +144,6 @@ fn spawn_tile(
         error!("GridMap non found!");
         return;
     };
-    // origine in alto a sinistra del chunk (chunk centrato in 0,0)
 
     let buildingdata = building_ind.0.get(&current.0); // Option<&Handle<BuildingResource>>
     let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
@@ -223,7 +222,7 @@ fn handle_input_batches(
 
                 if !area_is_free(chunk, &data, place.tile, size) {
                     info!("something is in the way");
-                    return;
+                    continue;
                 }
                 place_tiles(
                     chunk,
@@ -262,6 +261,7 @@ fn receive_all_buildings(
     for mut rx in &mut receivers {
         for AllBuildings(list) in rx.receive() {
             for building in list {
+                info!("get all buildings");
                 let buildingdata = building_ind.0.get(&(building.kind as u32)); // Option<&Handle<BuildingResource>>
                 let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
                 let buildingdata = building_as.get(buildingdata).unwrap();
