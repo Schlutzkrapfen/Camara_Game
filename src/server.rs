@@ -4,13 +4,13 @@ use crate::CurrentBuilding;
 use crate::Outgoing;
 use crate::SimTick;
 use crate::buildbuilds::*;
-use crate::buildings::BuildingIndex;
+use crate::resources::BuildingIndex;
 
 use crate::buildbuilds::TILESET_SIZE;
-use crate::buildings::BuildingResource;
 use crate::canbuild::*;
 use crate::enums::*;
 use crate::protocol::*;
+use crate::resources::BuildingResource;
 use crate::shared::*;
 use bevy::gltf::gltf::animation::Property::Rotation;
 use bevy::gltf::gltf::json::image;

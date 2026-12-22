@@ -1,7 +1,7 @@
 use crate::{
     CurrentBuilding,
     buildbuilds::{ROTATION, place_tiles},
-    buildings::BuildingIndex,
+    resources::BuildingIndex,
     server::GridMap,
 };
 use bevy::{
@@ -11,7 +11,7 @@ use bevy::{
     window::{PrimaryMonitor, PrimaryWindow},
 };
 
-use crate::buildings::BuildingResource;
+use crate::resources::BuildingResource;
 
 use crate::{buildbuilds::TILESET_SIZE, enums::GameState};
 pub struct CanBuildPlugin;

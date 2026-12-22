@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{CurrentBuilding, buildings::load_buildings};
+use crate::{CurrentBuilding, resources::load_buildings};
 pub struct SwitchBuilding;
 
 const BUILDING_KEYS: [(KeyCode, u32); 3] = [

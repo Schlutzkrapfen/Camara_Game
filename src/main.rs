@@ -7,19 +7,19 @@
 #![allow(unused_variables)]
 #![allow(dead_code)]
 mod buildbuilds;
-mod buildings;
 mod canbuild;
 mod client;
 mod enums;
 mod menu;
 mod protocol;
+mod resources;
 mod server;
 mod shared;
 mod switchbuildgs;
 mod ui;
 
-use crate::buildings::building_assets::BuildingResource;
-use crate::buildings::{BuildingAssets, BuildingIndex};
+use crate::resources::building_assets::BuildingResource;
+use crate::resources::{BuildingAssets, BuildingIndex};
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::canbuild::CanBuildPlugin;
