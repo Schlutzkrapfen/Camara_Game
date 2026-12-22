@@ -1,6 +1,8 @@
 use std::char::UNICODE_VERSION;
 use std::sync::Mutex;
 
+use bevy::image::ImageArrayLayout;
+use bevy::image::ImageLoaderSettings;
 use bevy::image::TextureChannelLayout::Rgba;
 use bevy::prelude::*;
 pub struct BuildingBuildsPlugin;
@@ -16,6 +18,9 @@ pub static ROTATION: Mutex<TileOrientation> = Mutex::new(TileOrientation::Defaul
 use bevy::sprite_render::{
     AlphaMode2d, TileData, TileOrientation, TilemapChunk, TilemapChunkTileData,
 };
+
+use crate::enums::next_orientation;
+use crate::server::GridMap;
 pub fn build(
     chunk: &TilemapChunk,
     data: &mut TilemapChunkTileData,
@@ -101,4 +106,38 @@ pub fn get_rotation_out_of_size(x: f32, y: f32, size: UVec2, rotation: TileOrien
 
 fn change_position_to_tileset_index(pos: UVec2) -> u16 {
     (pos.y * TILESET_SIZE.x + pos.x) as u16
+}
+pub fn rotatie_tile(keyboard: Res<ButtonInput<KeyCode>>) {
+    if keyboard.just_pressed(KeyCode::KeyR) {
+        let mut orientation = ROTATION.lock().unwrap();
+        *orientation = next_orientation(*orientation);
+    }
+}
+/// Spawns an empty [`TilemapChunk`] that uses `tileset.png`,
+/// split into a [`TILESET_SIZE`] grid.
+pub fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
+    let chunk_size = CHUNK_SIZE;
+    let tile_display_size = TILE_DISPLAY_SIZE;
+
+    let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
+
+    commands.spawn((
+        GridMap,
+        TilemapChunk {
+            chunk_size,
+            tile_display_size,
+            tileset: assets
+                .load_builder()
+                .with_settings(|settings: &mut ImageLoaderSettings| {
+                    settings.array_layout = Some(ImageArrayLayout::GridCount {
+                        columns: (TILESET_SIZE.x),
+                        rows: (TILESET_SIZE.y),
+                    });
+                })
+                .load::<Image>("tileset.png"),
+            alpha_mode: AlphaMode2d::Blend,
+        },
+        TilemapChunkTileData(tile_data),
+        Transform::default(),
+    ));
 }

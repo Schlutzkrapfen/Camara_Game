@@ -81,38 +81,6 @@ fn startup(mut commands: Commands) -> Result {
     Ok(())
 }
 
-fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let chunk_size = CHUNK_SIZE;
-    let tile_display_size = TILE_DISPLAY_SIZE;
-
-    let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
-
-    commands.spawn((
-        GridMap,
-        TilemapChunk {
-            chunk_size,
-            tile_display_size,
-            tileset: assets
-                .load_builder()
-                .with_settings(|settings: &mut ImageLoaderSettings| {
-                    settings.array_layout = Some(ImageArrayLayout::GridCount {
-                        columns: (TILESET_SIZE.x),
-                        rows: (TILESET_SIZE.y),
-                    });
-                })
-                .load::<Image>("tileset.png"),
-            alpha_mode: AlphaMode2d::Blend,
-        },
-        TilemapChunkTileData(tile_data),
-        Transform::default(),
-    ));
-}
-fn rotatie_tile(keyboard: Res<ButtonInput<KeyCode>>) {
-    if keyboard.just_pressed(KeyCode::KeyR) {
-        let mut orientation = ROTATION.lock().unwrap();
-        *orientation = next_orientation(*orientation);
-    }
-}
 fn spawn_tile(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     mouse: Res<ButtonInput<MouseButton>>,

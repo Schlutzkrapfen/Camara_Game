@@ -65,6 +65,10 @@ fn handle_new_client(
     }
 }
 
+/// Drains [`Outgoing`] into an [`InputBatch`] tagged with the current tick,
+/// sends it to every client (even when empty) and increments [`SimTick`].
+///
+/// It runs in `Update`, so the tick rate follows the frame rate.
 fn server_broadcast(
     mut simtick: ResMut<SimTick>,
     mut out: ResMut<Outgoing>,
@@ -104,6 +108,14 @@ fn startup(mut commands: Commands) -> Result {
     Ok(())
 }
 /// Places a tile at the cursor position on left click and notifies the network.
+///
+/// The building comes from [`CurrentBuilding`] and the rotation from `ROTATION`.
+/// Nothing happens if the cursor is outside the window or the area is occupied.
+/// The command is queued with player id `1`.
+///
+/// # Panics
+///
+/// Panics if the selected building is not in [`BuildingIndex`] or its asset is not loaded.
 fn spawn_tile(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     mouse: Res<ButtonInput<MouseButton>>,
@@ -177,41 +189,15 @@ fn spawn_tile(
     buildings.0.push(building.clone());
 }
 
+/// Marker for the tilemap entity on which buildings are drawn.
 #[derive(Component)]
 pub struct GridMap;
-fn setup_tilemap(mut commands: Commands, assets: Res<AssetServer>) {
-    let chunk_size = CHUNK_SIZE;
-    let tile_display_size = TILE_DISPLAY_SIZE;
 
-    let tile_data: Vec<Option<TileData>> = vec![None; chunk_size.element_product() as usize];
-
-    commands.spawn((
-        GridMap,
-        TilemapChunk {
-            chunk_size,
-            tile_display_size,
-            tileset: assets
-                .load_builder()
-                .with_settings(|settings: &mut ImageLoaderSettings| {
-                    settings.array_layout = Some(ImageArrayLayout::GridCount {
-                        columns: (TILESET_SIZE.x),
-                        rows: (TILESET_SIZE.y),
-                    });
-                })
-                .load::<Image>("tileset.png"),
-            alpha_mode: AlphaMode2d::Blend,
-        },
-        TilemapChunkTileData(tile_data),
-        Transform::default(),
-    ));
-}
-
-fn rotatie_tile(keyboard: Res<ButtonInput<KeyCode>>) {
-    if keyboard.just_pressed(KeyCode::KeyR) {
-        let mut orientation = ROTATION.lock().unwrap();
-        *orientation = next_orientation(*orientation);
-    }
-}
+/// Handles [`GameCommand::PlaceBuilding`] messages from clients: stores the
+/// building, draws it if the area is free and queues it for broadcast
+/// with player id `1`.
+/// # Panics
+/// Panics if the client sends an unknown `kind` or its asset is not loaded.
 fn receive_position(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     assets: Res<AssetServer>,
@@ -225,7 +211,7 @@ fn receive_position(
         for msg in receiver.receive() {
             let GameCommand::PlaceBuilding(place): GameCommand = msg.clone() else {
                 info!("Wrong comand?");
-                return; // or `continue;` inside a loop
+                continue;
             };
             info!(
                 "Server: ricevuto {:?} with rotation {:?} client {client:?}",
@@ -236,7 +222,6 @@ fn receive_position(
                 continue;
             };
 
-            buildings.0.push(place.clone());
             let buildingdata = building_ind.0.get(&(place.clone().kind as u32)); // Option<&Handle<BuildingResource>>
             let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
             let buildingdata = building_as.get(buildingdata).unwrap();
@@ -245,12 +230,11 @@ fn receive_position(
             let tile = chunk.tile_display_size.as_vec2();
             let total = chunk.chunk_size.as_vec2() * tile;
 
-            // origine in alto a sinistra del chunk (chunk centrato in 0,0)
-
             if !area_is_free(chunk, &data, place.tile, size) {
                 info!("something is in the way");
                 return;
             }
+            buildings.0.push(place.clone());
             place_tiles(
                 chunk,
                 &mut data,
