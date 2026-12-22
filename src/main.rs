@@ -7,6 +7,7 @@
 #![allow(unused_variables)]
 #![allow(dead_code)]
 mod buildbuilds;
+mod buildinglogic;
 mod canbuild;
 mod client;
 mod enums;
@@ -111,7 +112,7 @@ fn main() {
         tick_duration: tick,
     });
     app.add_plugins(server::ExampleServerPlugin);
-    app.init_resource::<server::ServerBuildings>();
+    app.init_resource::<server::Buildings>();
     app.init_resource::<NextBuildingId>();
     app.add_plugins(SharedPlugin);
     app.add_plugins(UiPlugin);

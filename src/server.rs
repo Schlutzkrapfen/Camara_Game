@@ -51,7 +51,7 @@ impl Plugin for ExampleServerPlugin {
 /// [`ReplicationSender`] (which means that the server will replicate the state of the world to this client)
 fn handle_new_client(
     trigger: On<Add<Connected>>,
-    buildings: Res<ServerBuildings>,
+    buildings: Res<Buildings>,
     state: Res<State<GameState>>,
     mut senders: Query<&mut MessageSender<AllBuildings>>,
 ) {
@@ -86,7 +86,7 @@ fn server_broadcast(
     simtick.0 += 1;
 }
 #[derive(Resource, Default)]
-pub struct ServerBuildings(Vec<BuildingData>);
+pub struct Buildings(Vec<BuildingData>);
 fn startup(mut commands: Commands) -> Result {
     // start a server entity
     let server = commands
@@ -121,7 +121,7 @@ fn spawn_tile(
     mouse: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
-    mut buildings: ResMut<ServerBuildings>,
+    mut buildings: ResMut<Buildings>,
     building_ind: Res<BuildingIndex>,
     tick: Res<SimTick>,
     assets: Res<Assets<BuildingResource>>,
@@ -168,6 +168,7 @@ fn spawn_tile(
         kind: buildingdata.id,
         tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
+        buildtick: 0,
     };
     place_tiles(
         chunk,
@@ -202,7 +203,7 @@ fn receive_position(
     mut query: Query<(&TilemapChunk, &mut TilemapChunkTileData), With<GridMap>>,
     assets: Res<AssetServer>,
     mut receivers: Query<(Entity, &mut MessageReceiver<GameCommand>)>,
-    mut buildings: ResMut<ServerBuildings>,
+    mut buildings: ResMut<Buildings>,
     building_ind: Res<BuildingIndex>,
     mut out: ResMut<Outgoing>,
     building_as: Res<Assets<BuildingResource>>,

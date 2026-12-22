@@ -132,6 +132,7 @@ fn spawn_tile(
         kind: id,
         tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
+        buildtick: 0,
     };
     sender.send::<Channel1>(GameCommand::PlaceBuilding(building));
 

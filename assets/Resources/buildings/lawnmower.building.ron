@@ -5,5 +5,7 @@
     craft_time: 2.5,
     position_tilemap: (4,0),
     buildcost: 10,
+    craft_ticks: 10,
+
     output: ["iron_plate"],
 )
