@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 
-use crate::{CurrentBuilding, resources::load_buildings};
+use crate::{CurrentBuildingType, resources::load_buildings};
 pub struct SwitchBuilding;
 
 const BUILDING_KEYS: [(KeyCode, u32); 3] = [
@@ -17,11 +17,11 @@ impl Plugin for SwitchBuilding {
     }
 }
 
-fn switch_buildings(keyboard: Res<ButtonInput<KeyCode>>, mut current: ResMut<CurrentBuilding>) {
+fn switch_buildings(keyboard: Res<ButtonInput<KeyCode>>, mut current: ResMut<CurrentBuildingType>) {
     for (key, id) in BUILDING_KEYS {
         if keyboard.just_pressed(key) {
             info!("switched building");
-            current.0 = id;
+            current.0 = id as u16;
         }
     }
 }

@@ -1,6 +1,6 @@
 //! The client plugin.
 use crate::BuildingGrid;
-use crate::CurrentBuilding;
+use crate::CurrentBuildingType;
 use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::canbuild::area_is_free;
@@ -90,7 +90,7 @@ fn spawn_tile(
     building_ind: Res<BuildingIndex>,
     assets: Res<Assets<BuildingResource>>,
     building_as: Res<Assets<BuildingResource>>,
-    current: Res<CurrentBuilding>, // ...
+    current: Res<CurrentBuildingType>, // ...
 ) {
     if !mouse.just_pressed(MouseButton::Left) {
         return;
@@ -133,6 +133,7 @@ fn spawn_tile(
         tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
         buildtick: 0,
+        buildprocess: 0,
     };
     sender.send::<Channel1>(GameCommand::PlaceBuilding(building));
 
@@ -181,7 +182,7 @@ fn handle_input_batches(
                     continue;
                 };
 
-                let buildingdata = building_ind.0.get(&(place.clone().kind as u32)); // Option<&Handle<BuildingResource>>
+                let buildingdata = building_ind.0.get(&place.clone().kind); // Option<&Handle<BuildingResource>>
                 let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
                 let buildingdata = building_as.get(buildingdata).unwrap();
                 let positiontile = buildingdata.position_tilemap;
@@ -231,7 +232,7 @@ fn receive_all_buildings(
         for AllBuildings(list) in rx.receive() {
             for building in list {
                 info!("get all buildings");
-                let buildingdata = building_ind.0.get(&(building.kind as u32)); // Option<&Handle<BuildingResource>>
+                let buildingdata = building_ind.0.get(&(building.kind)); // Option<&Handle<BuildingResource>>
                 let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
                 let buildingdata = building_as.get(buildingdata).unwrap();
                 let positiontile = buildingdata.position_tilemap;

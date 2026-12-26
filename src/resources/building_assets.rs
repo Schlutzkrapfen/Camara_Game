@@ -4,7 +4,7 @@ use std::collections::HashMap;
 pub struct BuildingAssets;
 use crate::enums::FactoryType;
 #[derive(Resource, Default)]
-pub struct BuildingIndex(pub HashMap<u32, Handle<BuildingResource>>);
+pub struct BuildingIndex(pub HashMap<u16, Handle<BuildingResource>>);
 #[derive(Asset, TypePath, Deserialize, Clone, Resource)]
 #[serde(default)]
 pub struct BuildingResource {
@@ -12,7 +12,7 @@ pub struct BuildingResource {
     pub size: UVec2,
     pub position_tilemap: UVec2,
     pub tilemap_id: i32,
-    pub craft_ticks: u8,
+    pub craft_output_ticks: u16,
     //pub input: Vec<ItemKind>,
     //pub placeable_on: Vec<ItemKind>,
     pub output: Vec<String>,
@@ -36,7 +36,7 @@ impl Default for BuildingResource {
             size: UVec2::new(1, 1),
             position_tilemap: UVec2::ZERO,
             tilemap_id: 0,
-            craft_ticks: 1,
+            craft_output_ticks: 1,
             //input: vec![],
             //placeable_on: vec![],
             output: vec![],
@@ -75,7 +75,7 @@ pub fn build_index(
         if let AssetEvent::LoadedWithDependencies { id } = event {
             if let Some(b) = buildings.get(*id) {
                 if let Some(handle) = assets.get_id_handle(*id) {
-                    index.0.insert(b.id as u32, handle);
+                    index.0.insert(b.id, handle);
                 }
             }
         }

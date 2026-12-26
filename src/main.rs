@@ -62,7 +62,7 @@ struct OnMainMenuScreen;
 #[derive(Component)]
 struct OnSettingsMenuScreen;
 #[derive(Resource, Default)]
-pub struct CurrentBuilding(pub u32);
+pub struct CurrentBuildingType(pub u16);
 
 // Tag component used to tag entities added on the display settings menu screen
 #[derive(Component)]
@@ -96,7 +96,8 @@ fn main() {
     app.init_resource::<SimTick>();
     app.init_resource::<Outgoing>();
     app.init_resource::<BuildingGrid>();
-    app.init_resource::<CurrentBuilding>();
+    app.init_resource::<CurrentBuildingType>();
+
     app.add_plugins(RonAssetPlugin::<BuildingResource>::new(&[
         "building.building_assets",
     ]));

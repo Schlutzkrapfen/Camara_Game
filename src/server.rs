@@ -1,12 +1,13 @@
 use std::sync::Mutex;
 
-use crate::CurrentBuilding;
+use crate::CurrentBuildingType;
 use crate::Outgoing;
 use crate::SimTick;
 use crate::buildbuilds::*;
 use crate::resources::BuildingIndex;
 
 use crate::buildbuilds::TILESET_SIZE;
+use crate::buildinglogic::*;
 use crate::canbuild::*;
 use crate::enums::*;
 use crate::protocol::*;
@@ -71,6 +72,9 @@ fn handle_new_client(
 /// It runs in `Update`, so the tick rate follows the frame rate.
 fn server_broadcast(
     mut simtick: ResMut<SimTick>,
+    buildings: ResMut<Buildings>,
+    building_ind: Res<BuildingIndex>,
+    building_as: Res<Assets<BuildingResource>>,
     mut out: ResMut<Outgoing>,
     mut senders: Query<&mut MessageSender<InputBatch>>,
 ) {
@@ -83,10 +87,11 @@ fn server_broadcast(
         sender.send::<Channel1>(batch.clone());
     }
 
+    spawnitem(simtick.0, buildings, building_ind, building_as);
     simtick.0 += 1;
 }
 #[derive(Resource, Default)]
-pub struct Buildings(Vec<BuildingData>);
+pub struct Buildings(pub Vec<BuildingData>);
 fn startup(mut commands: Commands) -> Result {
     // start a server entity
     let server = commands
@@ -127,7 +132,7 @@ fn spawn_tile(
     assets: Res<Assets<BuildingResource>>,
     mut out: ResMut<Outgoing>,
 
-    current: Res<CurrentBuilding>, // ...
+    current: Res<CurrentBuildingType>, // ...
 ) {
     if !mouse.just_pressed(MouseButton::Left) {
         return;
@@ -169,6 +174,7 @@ fn spawn_tile(
         tile: cell,
         rotation: orientation_to_u8(*ROTATION.lock().unwrap()),
         buildtick: 0,
+        buildprocess: 0,
     };
     place_tiles(
         chunk,
@@ -223,7 +229,7 @@ fn receive_position(
                 continue;
             };
 
-            let buildingdata = building_ind.0.get(&(place.clone().kind as u32)); // Option<&Handle<BuildingResource>>
+            let buildingdata = building_ind.0.get(&(place.clone().kind)); // Option<&Handle<BuildingResource>>
             let buildingdata = buildingdata.unwrap(); // &Handle<BuildingResource>
             let buildingdata = building_as.get(buildingdata).unwrap();
             let positiontile = buildingdata.position_tilemap;

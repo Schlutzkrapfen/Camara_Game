@@ -1,5 +1,5 @@
 use crate::{
-    CurrentBuilding,
+    CurrentBuildingType,
     buildbuilds::{ROTATION, place_tiles},
     resources::BuildingIndex,
     server::GridMap,
@@ -93,7 +93,7 @@ fn update_preview(
     camera: Single<(&Camera, &GlobalTransform), With<Camera2d>>,
     building_ind: Res<BuildingIndex>,
     assets: Res<Assets<BuildingResource>>,
-    current: Res<CurrentBuilding>,
+    current: Res<CurrentBuildingType>,
 ) {
     let Ok((chunk, mut data)) = query.single_mut() else {
         return;

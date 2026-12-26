@@ -5,7 +5,7 @@ pub struct ItemAssets;
 use crate::enums::FactoryType;
 #[derive(Asset, TypePath, Deserialize, Clone, Resource)]
 #[serde(default)]
-pub struct itemResource {
+pub struct ItemResource {
     pub id: u16,
     pub name: String,
 }
@@ -14,7 +14,7 @@ impl Plugin for ItemAssets {
     fn build(&self, app: &mut App) {}
 }
 
-impl Default for itemResource {
+impl Default for ItemResource {
     fn default() -> Self {
         Self {
             id: 0,

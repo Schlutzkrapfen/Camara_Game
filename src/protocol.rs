@@ -14,6 +14,7 @@ pub struct BuildingData {
     pub tile: IVec2,
     pub rotation: u8,
     pub buildtick: u64,
+    pub buildprocess: u16,
 }
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub enum GameCommand {
