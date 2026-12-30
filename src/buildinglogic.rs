@@ -7,7 +7,7 @@ use crate::{
     buildbuilds::{
         CHUNK_SIZE, HALF_CHUNK_SIZE, TILE_DISPLAY_SIZE, TILESET_SIZE, get_rotation_out_of_size,
     },
-    enums::orientation_from_u8,
+    enums::{FactoryType, orientation_from_u8},
     protocol::BuildingData,
     resources::{BuildingIndex, BuildingResource, SpawnItem},
     server::Buildings,
@@ -51,18 +51,20 @@ fn spawnitems(
     data: &BuildingData,
     writer: &mut MessageWriter<SpawnItem>,
 ) {
-    let tile = get_rotation_out_of_size(
-        resource.output_tile.x as i32,
-        resource.output_tile.y as i32,
-        resource.size,
-        orientation_from_u8(data.rotation),
-    ) + data.tile;
-    let position = Vec2::new(tile.x as f32, tile.y as f32);
-    let position = tile_to_world(position);
-    writer.write(SpawnItem {
-        id: 0, // replace with the item this building produces
-        position: position,
-    });
+    if resource.factory_type == FactoryType::Maker {
+        let tile = get_rotation_out_of_size(
+            resource.output_tile.x as i32,
+            resource.output_tile.y as i32,
+            resource.size,
+            orientation_from_u8(data.rotation),
+        ) + data.tile;
+        let position = Vec2::new(tile.x as f32, tile.y as f32);
+        let position = tile_to_world(position);
+        writer.write(SpawnItem {
+            id: 0, // replace with the item this building produces
+            position: position,
+        });
+    }
 }
 
 fn tile_to_world(tile: Vec2) -> Vec2 {

@@ -8,5 +8,6 @@
     buildcost: 10,
     craft_ticks: 10,
 
+    factory_type: Maker,
     output: ["iron_plate"],
 )

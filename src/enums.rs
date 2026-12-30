@@ -68,7 +68,7 @@ pub enum MenuButtonAction {
     BackToSettings,
     Quit,
 }
-#[derive(Component, Default, Clone, Deserialize)]
+#[derive(Component, Default, Clone, Deserialize, PartialEq)]
 pub enum FactoryType {
     #[default]
     Transport,

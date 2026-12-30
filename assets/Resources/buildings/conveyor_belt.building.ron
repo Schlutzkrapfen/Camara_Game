@@ -5,5 +5,5 @@
     craft_time: 2.5,
     position_tilemap: (14,0),
     buildcost: 10,
-    output: ["iron_plate"],
+    factory_type: Transport
 )
