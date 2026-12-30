@@ -20,7 +20,7 @@ mod switchbuildgs;
 mod ui;
 
 use crate::resources::building_assets::BuildingResource;
-use crate::resources::{BuildingAssets, BuildingIndex};
+use crate::resources::{BuildingAssets, BuildingIndex, ItemAssets};
 
 use crate::buildbuilds::FIXED_TIMESTEP_HZ;
 use crate::canbuild::CanBuildPlugin;
@@ -119,6 +119,7 @@ fn main() {
     app.add_plugins(UiPlugin);
     app.add_plugins(SwitchBuilding);
     app.add_plugins(BuildingAssets);
+    app.add_plugins(ItemAssets);
     app.add_plugins(CanBuildPlugin);
 
     app.add_plugins(MenuPlugin);

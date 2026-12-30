@@ -2,6 +2,7 @@
 (
     id: 1,
     size: (3, 3),
+    output_tile: (2,1),
     craft_time: 2.5,
     position_tilemap: (4,0),
     buildcost: 10,

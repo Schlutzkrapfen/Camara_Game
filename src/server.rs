@@ -12,6 +12,7 @@ use crate::canbuild::*;
 use crate::enums::*;
 use crate::protocol::*;
 use crate::resources::BuildingResource;
+use crate::resources::SpawnItem;
 use crate::shared::*;
 use bevy::gltf::gltf::animation::Property::Rotation;
 use bevy::gltf::gltf::json::image;
@@ -71,6 +72,7 @@ fn handle_new_client(
 ///
 /// It runs in `Update`, so the tick rate follows the frame rate.
 fn server_broadcast(
+    mut writer: MessageWriter<SpawnItem>,
     mut simtick: ResMut<SimTick>,
     buildings: ResMut<Buildings>,
     building_ind: Res<BuildingIndex>,
@@ -87,7 +89,7 @@ fn server_broadcast(
         sender.send::<Channel1>(batch.clone());
     }
 
-    spawnitem(simtick.0, buildings, building_ind, building_as);
+    buildingslogic(&mut writer, simtick.0, buildings, building_ind, building_as);
     simtick.0 += 1;
 }
 #[derive(Resource, Default)]
