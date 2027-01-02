@@ -4,6 +4,8 @@ use crate::CurrentBuildingType;
 use crate::Outgoing;
 use crate::SimTick;
 use crate::buildbuilds::*;
+use crate::flowfield;
+use crate::flowfield::Flowfield;
 use crate::resources::BuildingIndex;
 
 use crate::buildbuilds::TILESET_SIZE;
@@ -75,6 +77,7 @@ fn server_broadcast(
     mut writer: MessageWriter<SpawnItem>,
     mut simtick: ResMut<SimTick>,
     buildings: ResMut<Buildings>,
+    mut flowfield: ResMut<Flowfield>,
     building_ind: Res<BuildingIndex>,
     building_as: Res<Assets<BuildingResource>>,
     mut out: ResMut<Outgoing>,
@@ -87,6 +90,16 @@ fn server_broadcast(
 
     for mut sender in &mut senders {
         sender.send::<Channel1>(batch.clone());
+    }
+    for input in &batch.commands {
+        if let GameCommand::PlaceBuilding(building) = &input.command {
+            start_building(
+                building.clone(),
+                &mut flowfield,
+                &building_ind,
+                &building_as,
+            );
+        }
     }
 
     buildingslogic(&mut writer, simtick.0, buildings, building_ind, building_as);

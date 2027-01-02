@@ -11,6 +11,7 @@ mod buildinglogic;
 mod canbuild;
 mod client;
 mod enums;
+mod flowfield;
 mod menu;
 mod protocol;
 mod resources;
@@ -19,6 +20,7 @@ mod shared;
 mod switchbuildgs;
 mod ui;
 
+use crate::flowfield::Flowfield;
 use crate::resources::building_assets::BuildingResource;
 use crate::resources::{BuildingAssets, BuildingIndex, ItemAssets};
 
@@ -54,6 +56,7 @@ pub struct Cli {
     #[command(subcommand)]
     pub mode: Mode,
 }
+
 // Tag component used to tag entities added on the main menu screen
 #[derive(Component)]
 struct OnMainMenuScreen;
@@ -115,6 +118,8 @@ fn main() {
     app.add_plugins(server::ExampleServerPlugin);
     app.init_resource::<server::Buildings>();
     app.init_resource::<NextBuildingId>();
+    app.init_resource::<Flowfield>();
+
     app.add_plugins(SharedPlugin);
     app.add_plugins(UiPlugin);
     app.add_plugins(SwitchBuilding);
